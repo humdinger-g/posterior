@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23154dbc%22%20stroke-width%3D%223%22%20d%3D%22M2%2025h5c9%200%208-18%2017-18h6M2%2016h6c7%200%2010%209%2016%209h6%22%2F%3E%3C%2Fsvg%3E" />
+    <title>posterior — Conditional prediction markets</title>
+    <meta
+      name="description"
+      content="Posterior pairs existing Polymarket questions so traders can quote the odds of one event conditional on another. Bittensor validators check the liquidity supplied by miners."
+    />
+    <link rel="stylesheet" href="site.css?v=references" />
+    <script defer src="site.js?v=cost"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="./" class="brand"
+          ><svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="#154dbc"
+            stroke-width="3"
+          >
+            <path d="M2 25h5c9 0 8-18 17-18h6M2 16h6c7 0 10 9 16 9h6" /></svg
+          >posterior</a
+        >
+        <a href="#forecasts">Forecasts</a><a href="#hedge">Hedging</a
+        ><a href="#papers">Papers</a
+        ><a href="https://github.com/humdinger-g/posterior">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Conditional prediction markets</h1>
+          <p>
+            Polymarket lists the odds of individual events. Posterior
+            pairs those events so you can trade how likely one is
+            if the other happens.
+          </p>
+          <p>
+            Say you agree with the market that Argentina has a 49% chance
+            of beating France. You still think the market underestimates
+            how much Messi matters.
+          </p>
+          <p>
+            <strong>If Messi starts</strong>, you put Argentina’s chances
+            at 75%. The midpoint is 65%. You can buy at 66% before the lineup comes out.
+          </p>
+          <div class="links">
+            <a class="cta" href="#demo">Watch a trade</a>
+          </div>
+        </div>
+        <figure class="forecasts">
+          <figcaption>Argentina’s chance of winning <span>Simulation</span></figcaption>
+          <table>
+            <thead>
+              <tr><th>World Cup final</th><th>Market</th><th>You</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>Overall</th><td>49%</td><td>49%</td></tr>
+              <tr class="pick"><th>If Messi starts</th><td>65%</td><td>75%</td></tr>
+              <tr><th>If Messi doesn’t start</th><td>25%</td><td>10%</td></tr>
+            </tbody>
+          </table>
+          <p class="edge">If Messi starts and Argentina wins, you collect $1.
+            If he comes off the bench and scores the winner, you get $0.</p>
+          <a class="example" href="#payoffs">See the price and payout ↓</a>
+        </figure>
+      </section>
+      <section id="forecasts">
+        <div>
+          <h2>Less of an edge for insiders</h2>
+          <p>
+            An insider who sees the lineup early can trade on the news
+            in the match market. In the branch where Messi starts,
+            his place is already assumed. Knowing how Argentina breaks
+            France’s press matters more here.
+          </p>
+          <a href="#payoffs">See the trade</a>
+        </div>
+        <div>
+          <h2>Better forecasts as news breaks</h2>
+          <p>
+            A trader pricing the final has a reason to study both lineups.
+            The match price hides those estimates. When traders can earn
+            money on each one, the market can use their research to update
+            the match forecast as the lineup becomes clearer.
+          </p>
+          <a href="#update">Update the forecast</a>
+        </div>
+        <div>
+          <h2>Protection against joint losses</h2>
+          <p>
+            A portfolio might survive a crash in either Bitcoin or Solana
+            but take a serious loss if both fall. A single conditional
+            contract can cover exactly that loss, saving you the cost of
+            payouts you don’t need.
+          </p>
+          <a href="#hedge">Compare the payouts</a>
+        </div>
+      </section>
+      <section id="update">
+        <div>
+          <h2>Argentina’s odds as team news comes in</h2>
+          <p>
+            You and the market both give Messi a 60% chance of starting. If he starts,
+            you give Argentina 75% and the market gives them 65%.
+            If he doesn’t, you give Argentina 10% and the market gives them 25%.
+          </p>
+          <p>
+            Both averages come to 49%. Move the slider to 90% and the
+            forecasts diverge by 7.5 percentage points.
+          </p>
+          <label for="price">Chance Messi starts <output id="chance"></output></label>
+          <input id="price" type="range" min="0" max="100" value="60" step="1" />
+          <div class="estimates">
+            <p>Market <output id="marketOdds"></output></p>
+            <p>Your model <output id="modelOdds"></output></p>
+          </div>
+        </div>
+        <figure>
+          <figcaption>Argentina win probability</figcaption>
+          <svg viewBox="0 0 500 310" role="img" aria-label="The forecasts agree at 60% probability of Messi starting and diverge as team news changes.">
+            <g class="grid">
+              <path d="M60 32H479M60 92H479M60 152H479M60 212H479M60 272H479" />
+            </g>
+            <g class="axis">
+              <text x="8" y="37">80%</text><text x="8" y="97">60%</text>
+              <text x="8" y="157">40%</text><text x="8" y="217">20%</text>
+              <text x="18" y="277">0%</text>
+              <text x="52" y="302">0%</text>
+              <text x="194" y="302">Chance Messi starts</text>
+              <text x="449" y="302">100%</text>
+            </g>
+            <path d="M60 197L479 77" stroke="#526079" stroke-width="3"/>
+            <path d="M60 242L479 47" stroke="#144fbd" stroke-width="3"/>
+            <path id="cursor" stroke="#8895a8" stroke-dasharray="4 5"/>
+            <circle id="marketPoint" r="8" fill="#526079"/>
+            <circle id="modelPoint" r="5" fill="#144fbd"/>
+          </svg>
+        </figure>
+      </section>
+      <section id="payoffs">
+        <div>
+          <h2>One trade before kickoff</h2>
+          <p>
+            The market midpoint is 65%. The lowest seller asks 66%.
+            You pay with shares in “Messi starts,” each worth 60¢.
+            Ten contracts cost 6.6 shares, or $3.96.
+          </p>
+          <p>
+            You give Messi a 60% chance of starting and Argentina a
+            75% chance of winning if he does. That gives the contract
+            a 45% chance of paying out (60% × 75%).
+          </p>
+          <p>
+            At those odds, a $10 payout is worth $4.50 to you.
+            Paying $3.96 leaves you with 54¢ in expected profit before fees.
+            You lose the entire stake if either condition fails.
+          </p>
+        </div>
+        <div>
+          <label for="contracts">Contracts <output id="quantity">10</output></label>
+          <input id="contracts" type="range" min="1" max="100" step="1" value="10" />
+          <table>
+            <thead>
+              <tr><th>Outcome</th><th>Your odds</th><th>Net profit</th></tr>
+            </thead>
+            <tbody id="profits"></tbody>
+          </table>
+          <p class="edge" id="cost"></p>
+          <small>Model estimates before fees. The simulated quotes stay fixed as you change the order size.</small>
+        </div>
+      </section>
+      <section id="hedge">
+        <div>
+          <h2>Bitcoin and Solana falling together</h2>
+          <p>
+            A Solana contract pays if SOL hits $40, even if Bitcoin
+            holds steady. Suppose you only need the payout if Bitcoin
+            also falls to $35,000.
+          </p>
+          <p>
+            Spend SOL shares on the conditional BTC contract.
+            It pays only if both thresholds are hit, even on different days.
+          </p>
+          <p>
+            At a conditional ask of half a share, $100 of that protection
+            would cost $3.25. The cheaper of the two individual contracts
+            would cost $6.50 for the same payout if both fall.
+          </p>
+        </div>
+        <div>
+          <table>
+            <caption>Payout on 100 contracts</caption>
+            <thead>
+              <tr><th>Thresholds hit</th><th>SOL contract</th><th>BTC and SOL</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>Neither</th><td>$0</td><td>$0</td></tr>
+              <tr><th>BTC only</th><td>$0</td><td>$0</td></tr>
+              <tr><th>SOL only</th><td>$100</td><td>$0</td></tr>
+              <tr><th>Both</th><td>$100</td><td>$100</td></tr>
+            </tbody>
+          </table>
+          <small>
+            The <a href="https://github.com/humdinger-g/posterior/blob/main/subnet/examples/parents.json">December 21, 2026 Polymarket snapshot</a>
+            shows asks of 8.4¢ for BTC to hit $35,000 by year-end and
+            6.5¢ for SOL to hit $40 in December. The conditional ask is
+            hypothetical. Costs exclude fees and assume sufficient depth.
+          </small>
+        </div>
+      </section>
+      <section id="demo">
+        <div>
+          <h2>Liquidity before the first trade</h2>
+          <p>
+            A trader may need a hedge only once. A dealer earning just
+            the spread has little reason to keep capital tied up while
+            waiting for that order.
+          </p>
+          <p>
+            Posterior asks miners how much support they need to quote
+            both sides of each scenario. The less a miner would cost to
+            replace, the less weight it receives.
+          </p>
+          <p>
+            On Bittensor Testnet, two validators submitted weights for
+            subnet 754. The football round used funded orders. In the
+            Polymarket round, miners signed offers first and only the
+            winners had to put up collateral.
+          </p>
+          <p><a href="https://github.com/humdinger-g/posterior/blob/main/SUBMISSION.md">Testnet transactions and signed orders</a></p>
+          <a href="https://github.com/humdinger-g/posterior#local-demo">Run the exchange locally ↗</a>
+        </div>
+        <video controls playsinline preload="metadata"
+          poster="markets.png?v=754" src="posterior.mp4?v=754"></video>
+      </section>
+      <section id="books">
+        <div>
+          <h2>Two prices for GPU rentals</h2>
+          <p>
+            Polymarket priced a January H200 rental above $6.50 at 11.5%
+            and a December B300 rental above $10.50 at 40.5%. A trader
+            following GPU supply might expect an expensive December
+            to make an expensive January more likely.
+          </p>
+          <p>
+            In a second run, a language model proposed pairs of existing
+            questions. Four miners priced the work of quoting them.
+            The winning miner offered different prices for January
+            depending on the December result.
+          </p>
+          <a href="https://github.com/humdinger-g/posterior/blob/main/demo/market-testnet.json">Inspect the signed orders</a>
+        </div>
+        <div>
+          <table>
+            <caption>H200 above $6.50 in January</caption>
+            <thead><tr><th>December B300</th><th>YES bid</th><th>YES ask</th></tr></thead>
+            <tbody>
+              <tr><th>Above $10.50</th><td>10.98%</td><td>13.38%</td></tr>
+              <tr><th>At or below $10.50</th><td>9.84%</td><td>12.24%</td></tr>
+            </tbody>
+          </table>
+          <p>Suppose a tight December puts your January estimate at 18%. You can buy at 13.38% in that scenario alone.</p>
+          <small>Polymarket midpoints from 21 December 2026. The conditional prices are simulated. The contracts use Ornn monthly averages.</small>
+        </div>
+      </section>
+      <section id="auction">
+        <div>
+          <h2>Liquidity across lineups</h2>
+          <p>
+            Now give each possible starting eleven its own market.
+            Suppose Argentina trades at 50% in every lineup.
+            For a lineup with a 60% chance of starting, 100 contracts cost
+            $30. For one with a 2% chance, they cost $1.
+          </p>
+          <p>
+            To fill a $30 order in the second market, a dealer needs
+            3,000 contracts. The more lineups a dealer has to cover,
+            the less likely anyone is to fund them all.
+          </p>
+        </div>
+        <div>
+          <label for="branches">Lineups <output id="count"></output></label>
+          <input
+            id="branches"
+            type="range"
+            min="2"
+            max="128"
+            value="8"
+            step="1"
+          />
+          <p style="margin-top: 24px">Probability that every book opens</p>
+          <div class="bars">
+            <label>Equal contract counts <output id="fixed"></output></label>
+            <div><span id="fixedBar"></span></div>
+            <label>Equal dollar amounts <output id="cash"></output></label>
+            <div><span id="cashBar"></span></div>
+          </div>
+          <small>
+            The model assumes 16 dealers with independent funding rates
+            drawn from a uniform distribution. Both rules require the same collateral for two
+            lineups. The subsidy budget stays fixed.
+          </small>
+        </div>
+      </section>
+      <section id="papers" aria-labelledby="papers-title">
+        <h2 id="papers-title">Papers</h2>
+        <div>
+          <a href="posterior.pdf">Information and Incentives in Conditional Prediction Markets</a>
+          <a href="procurement.pdf">Liquidity Procurement in Posterior</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "netuid": 754,
+  "round": "0xfbac51375666bc54cd58528c4277a28a062127ce2e08f44ba5aa5512520b5ebf",
+  "block": 8710358,
+  "block_hash": "0x5bb9b0637cb6b9d5132f4aab3c5a2d1ca2c9ba9b33483db265a543d4048d18db",
+  "uid": 0,
+  "validator": "5E1s8VD9pTuog1hX2qcbUvdH45EashGzMAcrmDM9KUFgNc4n",
+  "commitment": "0xa2fc276684514b19df3dc963ce0afe294ad48ac3f2e9548872dca08470e99e8e",
+  "tx": "8709949-0006",
+  "reveal_round": 35020807,
+  "permits": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+  ],
+  "last_update": 8709949,
+  "epoch": 2,
+  "last_epoch_block": 8710126,
+  "commit_reveal": true,
+  "weights": [
+    [
+      0,
+      65535
+    ],
+    [
+      1,
+      21845
+    ],
+    [
+      3,
+      21845
+    ]
+  ],
+  "previous_weights": [],
+  "matches": true
+}

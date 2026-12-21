@@ -1,0 +1,293 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #141f32;
+  font:
+    17px/1.53 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main,
+nav {
+  margin: auto;
+  width: min(1150px, 90%);
+}
+header,
+section {
+  border-bottom: 1px solid #d5dce7;
+}
+nav,
+.brand,
+.links,
+label,
+figcaption {
+  display: flex;
+  align-items: center;
+}
+nav {
+  height: 74px;
+  gap: 32px;
+}
+a {
+  color: #144fbd;
+  text-decoration: none;
+  font-weight: 550;
+}
+a:hover {
+  text-decoration: underline;
+}
+nav a {
+  font-size: 15px;
+  color: inherit;
+}
+.brand {
+  font-size: 26px;
+  letter-spacing: -1.3px;
+  font-weight: 720;
+  gap: 6px;
+  margin-right: auto;
+}
+section {
+  display: grid;
+  grid-template-columns: 45% 47%;
+  justify-content: space-between;
+  padding: 76px 0;
+  align-items: start;
+}
+.hero {
+  padding: 80px 0 92px;
+  align-items: center;
+}
+h1,
+h2 {
+  margin: 0 0 25px;
+  line-height: 1.04;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(43px, 4.55vw, 67px);
+}
+h2 {
+  font-size: clamp(32px, 3vw, 44px);
+}
+em,
+output {
+  color: #144fbd;
+  font-style: normal;
+}
+p {
+  color: #394960;
+  margin: 0 0 16px;
+}
+.links {
+  gap: 24px;
+  margin-top: 30px;
+  font-size: 16px;
+}
+.cta {
+  background: #144fbd;
+  color: white;
+  padding: 13px 20px;
+  border-radius: 4px;
+}
+figure {
+  margin: 0;
+}
+figcaption,
+label {
+  justify-content: space-between;
+}
+figcaption,
+label {
+  font-weight: 600;
+  gap: 8px;
+}
+figcaption span,
+small {
+  font-weight: 400;
+  color: #556378;
+  font-size: 14px;
+}
+figure svg {
+  width: 100%;
+  margin: 12px 0 18px;
+  font-size: 21px;
+  font-weight: 600;
+}
+.grid {
+  stroke: #dbe1eb;
+  fill: none;
+}
+.axis {
+  fill: #556378;
+  font-size: 15px;
+  font-weight: 400;
+}
+.secondary,
+.secondary output {
+  color: #526079;
+}
+input {
+  width: 100%;
+  margin: 9px 0;
+  height: 24px;
+  accent-color: #144fbd;
+  cursor: ew-resize;
+}
+small {
+  display: block;
+  margin-top: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+th,
+td {
+  text-align: right;
+  border-bottom: 1px solid #dbe1eb;
+  padding: 10px 0;
+}
+th:first-child {
+  text-align: left;
+}
+tbody th {
+  font-weight: 400;
+}
+td:last-child {
+  color: #144fbd;
+  font-weight: 600;
+}
+video {
+  width: 100%;
+  border: 1px solid #dbe1eb;
+}
+@media (max-width: 800px) {
+  section,
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 44px 0;
+    gap: 32px;
+  }
+  nav {
+    gap: 15px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+}
+@media (max-width: 570px) {
+  nav a[href="#forecasts"],
+  nav a[href="#hedge"] {
+    display: none;
+  }
+  nav {
+    height: 60px;
+  }
+  .links {
+    gap: 14px;
+    font-size: 14px;
+  }
+  .cta {
+    padding: 12px;
+  }
+  figcaption {
+    font-size: 15px;
+  }
+  figcaption span {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 40px;
+  }
+  table {
+    font-size: 15px;
+  }
+}
+.bars {
+  margin: 18px 0 24px;
+}
+.bars > div {
+  height: 12px;
+  background: #edf1f7;
+  margin: 8px 0 20px;
+}
+.bars span {
+  display: block;
+  height: 100%;
+  background: #144fbd;
+}
+#fixedBar {
+  background: #677890;
+}
+@media (max-width: 480px) {
+  table {
+    font-size: 13px;
+  }
+  th:first-child {
+    width: 46%;
+  }
+  td,
+  th {
+    padding: 9px 2px;
+  }
+  .links {
+    gap: 20px;
+  }
+  nav {
+    gap: 11px;
+  }
+}
+
+.forecasts table { margin-top: 20px; font-size: clamp(14px, 1.5vw, 19px); }
+.forecasts th, .forecasts td { padding: 16px 0; }
+.forecasts tbody td { color: inherit; font-weight: 400; }
+.forecasts .pick th, .forecasts tbody .pick td { color: #144fbd; font-weight: 650; }
+.forecasts .example { display: inline-block; margin-top: 12px; }
+.forecasts figcaption { flex-wrap: wrap; }
+.hero strong { color: #144fbd; }
+.estimates { display: flex; justify-content: space-between; gap: 12px; }
+.estimates p, #marketOdds { color: #526079; }
+.estimates p:last-child { color: #144fbd; }
+.estimates output { display: block; font-size: 30px; font-weight: 600; }
+#update label { margin-top: 32px; }
+#update svg { overflow: visible; }
+@media (max-width: 380px) {
+  .forecasts table { font-size: 13px; }
+  .forecasts th:first-child { width: 43%; }
+}
+caption { text-align: left; font-weight: 600; margin-bottom: 14px; }
+#hedge th { vertical-align: bottom; }
+#hedge th:first-child { width: 35%; }
+
+#forecasts h2 { font-size: clamp(29px, 2.45vw, 36px); letter-spacing: -.035em; }
+#forecasts > div { display: flex; flex-direction: column; height: 100%; }
+#forecasts a { margin-top: auto; }
+@media (min-width: 801px) {
+  #forecasts { grid-template-columns: repeat(3, 1fr); gap: 4%; }
+}
+
+
+.edge { margin: 20px 0 0; color: inherit; }
+.edge strong { color: #144fbd; }
+#profits td:last-child { white-space: nowrap; }
+@media (max-width: 480px) {
+  .forecasts th:first-child { width: 43%; }
+  .forecasts th:last-child { width: 20%; }
+  .forecasts th, .forecasts td { padding: 10px 0; }
+}
+
+#papers { border: 0; padding-block: 42px; gap: 18px; }
+#papers h2 { margin: 0; font-size: 26px; }
+#papers div { display: grid; gap: 12px; }

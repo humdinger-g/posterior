@@ -1,0 +1,11 @@
+{
+  "budget": 100, "slots": 2, "burn_uid": 0,
+  "values": {"A": 50, "B": 40, "C": 30},
+  "bids": [
+    {"uid": 1, "market": "A", "ask": 12},
+    {"uid": 2, "market": "A", "ask": 20},
+    {"uid": 3, "market": "B", "ask": 14},
+    {"uid": 4, "market": "C", "ask": 10}
+  ],
+  "delivered": [{"uid": 1, "market": "A"}, {"uid": 3, "market": "B"}]
+}

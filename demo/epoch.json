@@ -1,0 +1,72 @@
+{
+  "LastEpochBlock": 8710486,
+  "SubnetEpochIndex": 3,
+  "ValidatorPermit": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+  ],
+  "Incentive": [
+    39320,
+    13106,
+    0,
+    13106,
+    0,
+    0
+  ],
+  "Emission": [
+    236161318409,
+    29520164766,
+    0,
+    29520164766,
+    0,
+    0
+  ],
+  "Consensus": [
+    39320,
+    13106,
+    0,
+    13106,
+    0,
+    0
+  ],
+  "Dividends": [
+    65535,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "netuid": 754,
+  "block": 8710491,
+  "block_hash": "0xe14c120fc09683172a1f19d3fdea0dd4d04b56d1872a9999c10afa3919d494a0",
+  "hotkeys": [
+    "5E1s8VD9pTuog1hX2qcbUvdH45EashGzMAcrmDM9KUFgNc4n",
+    "5CFuxuF84KaXJiTmjecJ7p842r2ZCQrtqgh7BkscBq6puipq",
+    "5Dse84FBf4cPYGsWgAzgzttz8w48yvvmQArjf4AbuMSur3We",
+    "5DA1iGAKPh1ZBJPoLceYznnEMSbVnvXW79GLxrAQ3Ub5uMvD",
+    "5CSfpqgEbm3Xr7cKQmnxyMWbK7iK9zS3vnSGyTRz29KTAQFM",
+    "5CSaR6LR74YVAaMJZY1Cm3tqDeGi8cT1oUM3c3M2Zuj2Huus"
+  ],
+  "rows": {
+    "0": [
+      [
+        0,
+        65535
+      ],
+      [
+        1,
+        21845
+      ],
+      [
+        3,
+        21845
+      ]
+    ],
+    "5": []
+  }
+}

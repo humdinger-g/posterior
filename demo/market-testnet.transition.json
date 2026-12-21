@@ -1,0 +1,26 @@
+{
+  "netuid": 754,
+  "uid": 5,
+  "round": "0x02003929143bc7e3aa9dc8c30b36d2a5f4fbaa8445437d99c3907b114e8b72d3",
+  "commit": 8710423,
+  "previous_block": 8710491,
+  "previous": [],
+  "block": 8710492,
+  "block_hash": "0xcf7c6773cbf76dc2134e3e8c47040306e3d706e86d02f9b2f44210f2768d0bc0",
+  "weights": [
+    [
+      0,
+      65535
+    ],
+    [
+      1,
+      12421
+    ],
+    [
+      3,
+      14220
+    ]
+  ],
+  "last_update": 8710423,
+  "epoch": 3
+}

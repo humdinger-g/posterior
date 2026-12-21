@@ -1,0 +1,14 @@
+{
+  "netuid": 754,
+  "round": "0xfbac51375666bc54cd58528c4277a28a062127ce2e08f44ba5aa5512520b5ebf",
+  "uid": 0,
+  "tx": "8709949-0006",
+  "block_hash": "0xb908a0dcf5ad4b75ea05d1c28d0cf793336c77e68cefac844d0914d02656bad5",
+  "success": true,
+  "reveal_round": 35020807,
+  "weights": {
+    "1": 20,
+    "3": 20,
+    "0": 60
+  }
+}

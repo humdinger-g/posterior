@@ -1,0 +1,550 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[width=148mm,top=26mm,bottom=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,caption,pgfplots}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,pdftitle={Liquidity Procurement in Posterior},pdfauthor={posterior}]{hyperref}
+\pgfplotsset{compat=1.18}
+\captionsetup{font=small,skip=7pt}
+\usepackage{tikz}
+\input{brand.tex}
+\linespread{1.035}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\app}[1]{Appendix~\ref{#1}}
+\setlength{\bibsep}{4pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\widowpenalty=10000 \clubpenalty=10000
+\begin{document}\raggedbottom
+\begin{center}
+{\LARGE Liquidity Procurement in Posterior\\[3pt] {\large Technical supplement}\par}
+\vspace{10pt}
+\posteriorbrand
+\end{center}
+\begin{abstract}
+An exchange subsidizing liquidity must decide whether to require a deposit from every bidder or only from the dealers it selects. If unsuccessful orders remain executable, the cost of funding them is sunk when dealers bid. A pivot auction then admits zero requests from every dealer, and the order in which they enter can determine who supplies the market. We characterize the efficient order when each dealer can finance one book and show why the bids need not reveal it. Allowing dealers to submit binding menus before funding implements the efficient assignment under full delivery. On the same simulated cost draws this change raises mean net value from 39.31 to 50.90 units while slightly reducing the frequency with which both available slots are filled. We also derive the subsidy budget required to sustain a specified probability of coverage under private funding costs and relate it to the choice between measuring depth in cash and in contracts.
+\end{abstract}
+
+\section{Introduction}
+
+A dealer who posts an executable order gives customers the right to trade before knowing whether the exchange will subsidize that order. In the first of the two auctions we study, this right survives a losing bid. The dealer therefore faces two decisions at different times. It must decide whether to finance the order before the auction, then decide how much to request for obligations that arise only if it wins.
+
+The financing decision depends on how the exchange specifies the size of an order. Consider a claim that pays one dollar if events $A$ and $B$ both occur. When shares of $B$ cost $b$ dollars and the dealer asks $u$ such shares for the claim, an order for $C$ dollars consumes $C/(bu)$ contracts. An exchange that measures liquidity by the number of contracts on offer will therefore record no deterioration as $b$ falls, even though a customer trying to spend the same amount may exhaust the book.
+
+A natural response is to specify depth in dollars. To see the cost of doing so, consider dividing $B$ into mutually exclusive cases in which the conditional quotes are identical. A dealer can replace each share of $B$ in its inventory with one share of each case, since the two portfolios have identical payoffs. This substitution suffices to offer the original number of contracts in every case. To accommodate the original expenditure, however, the dealer must increase the quantity in each case in inverse proportion to its share price. Each of the new books then requires as much capital as the book it replaced, even though the subdivision conveys no additional information about $A$.
+
+We compare two ways to obtain the same commitment to customers. The exchange may insist that every dealer fund its orders before submitting a request for support, or it may solicit binding offers from several dealers and require deposits only from those selected. In the latter case the exchange accepts the risk that a winning dealer will fail to post.
+
+This timing changes what one can infer from the bids. Under a Clarke pivot payment a dealer has a weakly dominant strategy of reporting the additional expense it would incur upon selection. When the funded orders constitute its entire obligation, this expense is zero. A high cost of capital will then be apparent only in the markets a dealer declines to enter. To trace the effect of the depth requirement on liquidity we must accordingly solve for participation before applying the auction rule.
+
+Posterior implements both rules in a Bittensor subnet. In the early-funding benchmark, dealers can serve several markets simultaneously. Miners supply the orders and validators compute a vector of target weights after checking the commitments. For a miner winning one market in that benchmark, the validator subtracts the best surplus available on an unfunded market from the announced value of the winning market. A cheaper replacement on the same market caps the resulting weight at the rival's request. Section~\ref{s:signed} reconstructs both margins from a signed execution record, including the residual weight assigned to the subnet owner. The exercise concerns the validator's decision, which precedes consensus and issuance.
+
+To study how dealers respond to the rule, we subsequently allow them to decide whether to enter. The prototype takes the set of bidders, market values and award limit as inputs. We derive the participation decision for privately known funding rates and, for identical markets with independent dealer pools, solve for the award limit that minimizes the required reserve. These results address the choice of parameters before a round, whereas the weight formula applies to the actual heterogeneous bids submitted within it.
+
+\section{Related Literature}
+
+The problem of attracting traders to sparsely traded combinations of events motivated the market scoring rules studied by \citet{hanson}. In that setting an automated counterparty supplies liquidity, whereas the exchange considered here must induce dealers to commit their own inventories. We use the parent-share convention of \citet{seer} and restrict the set of securities to a binary target crossed with one partition. This restriction permits a direct characterization of the coherent prices in the convex-hull formulation of \citet{kroer}, which we give in \app{a:prices}.
+
+Our treatment of privately observed participation costs follows the distinction between entry and bidding in \citet{moreno}. The cost of entry here depends on the collateral required by the exchange, and the return to entry follows from the pivot rule of \citet{clarke} within the class of mechanisms studied by \citet{groves}. For one market the resulting participation decision coincides with a simultaneous version of the volunteer's dilemma with private costs, a setting examined by \citet{weesie}. A volunteer bears the cost of provision in all states and changes the provision outcome only when nobody else volunteers. We exploit the same marginal incentive across several markets, where the value of provision depends on how many other markets attract dealers.
+
+\section{Depth and Collateral}\label{s:depth}
+
+\subsection{Depth in contracts and in cash}
+
+Let $A$ be an event on a finite state space partitioned by $B_1,\ldots,B_K$. We call the security paying $\ind_{B_i}$ a parent share and denote its cash price by $b_i>0$. We normalize the price of one sure dollar to unity and assume that parents can be bought and sold without friction, so that $\sum_i b_i=1$. The exchange permits a holder to split a parent into two claims,
+\[
+ Y_i=\ind_{A\cap B_i},\qquad N_i=\ind_{A^c\cap B_i},
+\]
+or to merge a pair back into a parent. Since $\sum_iY_i=\ind_A$, the YES claims together replicate one share of the target. Under a common pricing measure $Q$, writing $q_i=Q(A\mid B_i)$, the cash price of $Y_i$ is $b_iq_i$ and that of the target is $\sum_i b_iq_i$.
+
+Let $\ell_i$ and $u_i$ denote the YES bid and ask in units of parent $i$, with $0<\ell_i\le u_i<1$ and spread $s_i=u_i-\ell_i$. A buyer of NO pays $1-\ell_i$. A common depth of $D$ contracts on each side permits the purchase or sale of $D$ replicated target shares at a spread of $\sum_i b_i s_i$ per share. For a customer trading a particular branch, however, the expenditure guaranteed on either side across all branches is only $D\min_i\{b_i\min(u_i,1-\ell_i)\}$, which can be arbitrarily small for fixed $D$ and $K$.
+
+To compare the two requirements we impose the collateral convention of the exchange. A YES buyer contributes $u_i$ parent shares to a split and the dealer contributes the remaining $1-u_i$, receiving the complementary NO claim. When a customer buys NO the dealer contributes $\ell_i$. The exchange reserves collateral separately for each side of each branch, so it cannot use proceeds from an earlier fill to secure a later one. For quantities $d_i^+$ and $d_i^-$ offered to YES and NO buyers, respectively, the minimum cash value of these reserves is
+\begin{equation}\label{e:escrow}
+ M=\sum_i b_i\big[(1-u_i)d_i^++\ell_i d_i^-\big].
+\end{equation}
+This amount covers every sequence of partial fills and is necessary because both orders can execute in full. An exchange that permits netting before settlement would face a different constraint.
+
+\begin{proposition}\label{t:depth}
+For depth $D$ in contracts on each side the minimum inventory value is
+\begin{equation}\label{e:qty}
+ M_D=D\sum_i b_i(1-s_i).
+\end{equation}
+For depth $C$ in cash expenditure on each side, allowing different quantities on the two sides, it is
+\begin{align}
+ M_C&=C\sum_i\left(\frac1{u_i}+\frac1{1-\ell_i}-2\right)\label{e:cash}\\
+ &\ge 2C\sum_i\frac{1-s_i}{1+s_i}.\nonumber
+\end{align}
+When the venue requires equal quantities on the two sides of each branch, the cash requirement costs
+\begin{equation}\label{e:same}
+ M_C^{\mathrm{eq}}=C\sum_i\frac{1-s_i}{\min(u_i,1-\ell_i)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Substituting $d_i^+=d_i^-=D$ gives \eqref{e:qty}. For cash orders the two quantities must satisfy
+\[
+ d_i^+\ge\frac{C}{b_iu_i},\quad
+ d_i^-\ge\frac{C}{b_i(1-\ell_i)}.
+\]
+Both coefficients in \eqref{e:escrow} are positive, so setting each quantity to its lower bound minimizes the deposit. The parent prices cancel upon substitution. Convexity of the reciprocal and the identity $u_i+(1-\ell_i)=1+s_i$ give the lower bound in \eqref{e:cash}, with equality precisely when $u_i=1-\ell_i$ in every branch. Imposing equal quantities instead requires the larger of the two lower bounds on both sides, yielding \eqref{e:same}.
+\end{proof}
+
+At a common spread $s$ the contract requirement costs $D(1-s)$ for every partition. To bound the cash requirement uniformly over partitions, suppose $s_i\le\bar s<1$ and $\min(u_i,1-\ell_i)\ge\epsilon>0$. Then
+\begin{equation}\label{e:linear}
+ 2CK\frac{1-\bar s}{1+\bar s}\le M_C
+ \le M_C^{\mathrm{eq}}\le CK/\epsilon.
+\end{equation}
+The price floor matters only for the upper bound. A low parent price raises the quantity needed for a cash order but reduces the cost per unit of collateral in precisely the same proportion. A low conditional ask also raises the required quantity, yet leaves the dealer responsible for nearly a full parent per unit. It is the latter circumstance that can make the cost of a single branch unbounded.
+
+\subsection{Collateral in the binary order book}
+
+The \href{https://github.com/humdinger-g/posterior/blob/main/contracts/BranchBook.sol}{order contract} implements the equal-quantity case of \eqref{e:qty}. Write $S=10^4$ for the price scale, $\hat\ell$ and $\hat u$ for the integer bid and ask, and $d$ for the initial number of lots on each side. Posting transfers $d(S-\hat u+\hat\ell)$ base units of the parent to the contract. If customers subsequently buy $y$ YES lots and $z$ NO lots, the amount still reserved is
+\begin{equation}\label{e:balance}
+ d(S-\hat u+\hat\ell)-y(S-\hat u)-z\hat\ell=(d-y)(S-\hat u)+(d-z)\hat\ell.
+\end{equation}
+The left side accounts for the dealer's contributions to executed splits, while the right side is the amount the contract returns upon expiry. The identity holds after each partial fill regardless of execution order. On the first quote in the recorded round, $d=10{,}000$, $\hat\ell=6{,}400$ and $\hat u=6{,}600$. A purchase of $1{,}000$ YES lots consumes 3.4 of the 98 parent shares initially reserved, leaving 94.6 available for release. One share comprises $10^6$ base units and one hundred lots constitute one contract.
+
+A miner submits two such quotes per market, one for each outcome of the conditioning event. The validator enforces minimum lot size and maximum spread in each branch. The cash requirement in \eqref{e:cash} provides a comparison for assessing this choice of units. The validator currently imposes neither a dollar minimum nor a test of the dealer's forecast accuracy.
+
+\section{Procurement After Orders Become Firm}\label{s:auction}
+
+We call a market \emph{covered} if a dealer has posted the prescribed quantities on both sides of every branch at the opening of the book. Orders remain available until execution or expiry, with no obligation to replace a fill. A market can therefore be covered even if none of its dealers ultimately receives an award.
+
+\subsection{The object of a bid}
+
+The exchange specifies a target, a partition, a spread limit and a depth requirement for each of finitely many markets over a common trading period. It reserves a budget $H$ and permits at most $k$ awards, with at most one per market. Before dealers choose where to enter, the exchange announces a value $v_m\in[0,H/k]$ for each market $m$. We treat these values as given and allow the exchange to leave part of the budget unspent.
+
+Dealer $j$ selects a set $S_j$ of markets and commits enough collateral to serve all of them simultaneously. The cost $e_j(S_j)$ includes financing, operating expenses and expected trading losses net of spread revenue, with $e_j(\varnothing)=0$. An award on market $m$ may impose an additional cost $c_{jm}\ge0$, such as the expense of replenishing orders if only winners have to replenish them. We assume that $e_j$ depends only on the dealer's own portfolio, that dealers are risk neutral and that incremental costs are additive and can be reported exactly on the bid grid. All costs and transfers are in a common unit, and the award itself has no further effect on order flow or trading revenue.
+
+After committing the orders the dealer requests a nonnegative amount $d_{jm}$ on each market entered. Write $x_{jm}=1$ for an award and zero otherwise, and let $\mathcal X(S)$ impose $x_{jm}=0$ outside $S_j$, $\sum_jx_{jm}\le1$ and $\sum_{jm}x_{jm}\le k$. Given the reported requests, the exchange maximizes
+\begin{equation}\label{e:W}
+ W=\max_{x\in\mathcal X(S)}\sum_{jm}x_{jm}(v_m-d_{jm}).
+\end{equation}
+Because all offers can be fulfilled simultaneously, the exchange may retain only the cheapest request strictly below the announced value on each market and rank the remaining offers by surplus. Taking up to $k$ of these in descending order solves \eqref{e:W}. Ties are settled by market identifier and then dealer identifier.
+
+Let $A_j$ be the set awarded to $j$ and $W_{-j}$ the optimum after removing all offers by $j$ across all markets. The pivot payment is
+\begin{equation}\label{e:pivot}
+ T_j=\sum_{m\in A_j}d_{jm}+W-W_{-j}.
+\end{equation}
+Removing the offers in this calculation leaves the actual orders in force, so a change in the allocation affects only the subsidy and any additional obligations imposed on winners. We initially assume full delivery.
+
+\begin{proposition}\label{p:entry}
+For any fixed entry profile, reporting $d_{jm}=c_{jm}$ weakly maximizes dealer $j$'s utility. Total transfers are at most $H$. Writing $W(S,c)$ for the optimum at the cost vector $c$, the entry game has exact potential
+\begin{equation}\label{e:potential}
+ \Phi(S)=W(S,c)-\sum_j e_j(S_j).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Holding rivals' reports fixed, write $W_j(x)$ for the surplus of allocation $x$ with $j$'s requests replaced by its true incremental costs. At the selected allocation $x^*$, subtracting the dealer's costs from \eqref{e:pivot} gives
+\[
+ U_j=W_j(x^*)-W_{-j}-e_j(S_j).
+\]
+Only the first term can depend on the dealer's report, and reporting $c_j$ makes the exchange maximize precisely that term. To bound the payment, observe that every other award remains feasible after removing $j$, whence
+\[
+ W_{-j}\ge W-\sum_{m\in A_j}(v_m-d_{jm})
+ \quad\Longrightarrow\quad T_j\le\sum_{m\in A_j}v_m .
+\]
+There are at most $k$ awards, each with value at most $H/k$. Finally, under truthful bidding a unilateral change in $S_j$ leaves $W_{-j}$ and the other dealers' entry costs unchanged, so the change in $U_j$ equals the change in \eqref{e:potential}.
+\end{proof}
+
+The potential in the sense of \citet{potential} gives a pure equilibrium in the finite complete-information game by maximization over entry profiles. Its interpretation depends on the objective the exchange specifies. Because $W$ counts at most $k$ markets and values only one dealer per market, the potential assigns no additional value to a second executable quote even if traders would benefit from the extra depth.
+
+\subsection{The order in which dealers enter}\label{s:priority}
+
+A dealer who would earn a positive return by opening an empty book may find it unprofitable to enter once a more expensive rival has posted there. The auction then has no occasion to compare their costs. To isolate this effect, suppose that each dealer can fund at most one market. Write $e_{jm}>0$ for the cost of entering market $m$ and put $r_{jm}=v_m-e_{jm}$. All requests and incremental costs are zero. Begin with no commitments and let dealers revise their proposed commitments in turn, choosing a best response whenever doing so strictly improves their payoff. Orders become firm only at the end of these deliberations.
+
+\begin{proposition}\label{p:order}
+Suppose each dealer strictly ranks its feasible markets and abstention by $r_{jm}$ and zero. Some ordering of the dealers reaches a global maximizer of $\Phi$ in one pass. No ordering fixed independently of costs achieves this for every cost profile, even for one market and two dealers.
+\end{proposition}
+\begin{proof}
+A maximizer has no duplicate or unawarded commitments, since deleting one would save its entry cost without reducing $W$. It is therefore a matching of at most $k$ dealers to distinct markets, of maximum total $r_{jm}$. Every matched dealer earns strictly positive net value in the matching.
+
+At least one matched dealer receives its favorite feasible market, provided the matching is nonempty. Otherwise, each matched dealer prefers a different market. That market must itself be assigned, since moving to a vacant market would increase the objective. Direct an arrow from each dealer to the holder of its favorite market. A directed cycle permits a reassignment that strictly improves every dealer on the cycle, contradicting maximality. Remove a dealer who receives its first choice together with its market. The residual matching is optimal with one fewer slot, so induction gives an order for the matched dealers.
+
+Let them move first in this order. Before the last of them enters, there is always room for another award. A vacant market pays its full value and a duplicate pays zero, so each dealer chooses the prescribed market. The resulting profile maximizes the exact potential and hence admits no strict improvement by anyone, including the remaining dealers. For the second assertion take a single market of value $v$ and costs $0<e_2<e_1<v$. If dealer 1 moves first, it enters and dealer 2 stays out. Interchanging the costs defeats the other order.
+\end{proof}
+
+The proof identifies the information missing from the requests. In the single-market case, every cost strictly between zero and $v$ induces the same decision when the market is vacant and the same decision when it is occupied. Even a record of both decisions for every dealer would leave the ranking of costs unidentified. Randomizing priority can distribute the opportunity to enter more evenly without selecting the cheaper dealer more often than chance.
+
+\subsection{The alternatives that determine a miner's weight}\label{s:replay}
+
+The exchange can replace a winning dealer in either of two ways. It can accept a more expensive offer on the same market, or it can use the award on another market that previously fell below the cutoff. When a dealer wins several markets, those alternatives compete for the same vacancies. Pricing each vacancy separately could count the same replacement twice.
+
+\begin{proposition}\label{p:replace}
+Let $R_j$ be the markets awarded to dealers other than $j$. For each $m\notin R_j$, let
+\[
+ g_m^{(-j)}=\max\big(\{0\}\cup\{v_m-d_{im}:i\ne j,\ m\in S_i\}\big).
+\]
+Write $g_{(t)}^{(-j)}$ for these surpluses in descending order, padding with zeros. If dealer $j$ wins $a_j=|A_j|$ markets, its payment before delivery checks is
+\begin{equation}\label{e:replace}
+ T_j=\sum_{m\in A_j}v_m-\sum_{t=1}^{a_j}g_{(t)}^{(-j)} .
+\end{equation}
+\end{proposition}
+\begin{proof}
+After removing $j$, the best surplus on each market in $R_j$ is unchanged. Every previously unselected market has weakly lower surplus than any market in $R_j$, and at most $a_j$ markets in $A_j$ can outrank the retained awards. Hence some optimum without $j$ retains all of $R_j$. The remaining places take the largest available surpluses outside $R_j$. If the original allocation had fewer than $k$ awards, no unselected market had positive surplus, so the extra places contribute zero. Subtracting the common contribution of $R_j$ in \eqref{e:pivot} proves the formula.
+\end{proof}
+
+For a single winning market $m$, let $d'$ be the least request from a rival on $m$ (infinity if absent), and let $w$ be the best surplus from an unselected market after the dealer's removal, or zero if none is available. Equation~\eqref{e:replace} becomes $T_j=\min(d',v_m-w)$. Even a dealer with no direct competitor may therefore receive substantially less than the announced value of the market.
+
+\subsection{Reconstruction of a signed round}\label{s:signed}
+
+In the \href{https://github.com/humdinger-g/posterior/blob/main/demo/round.json}{recorded local round}, four miners submit signed requests referencing eight funded two-sided quotes, one per branch for each request. Table~\ref{tab:signed} identifies each market by the event pair recorded in the bid. The exchange may make two awards out of a budget of 100 integer units.
+\begin{table}[htbp]\centering
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Market & Value & Miner UID & Request & Surplus\\\midrule
+1-2 & 50 & 1 & 12 & 38\\
+1-2 & 50 & 2 & 20 & 30\\
+1-3 & 40 & 3 & 14 & 26\\
+5-6 & 30 & 4 & 10 & 20\\\bottomrule
+\end{tabular}
+\caption{Signed requests and the surplus from accepting each bid, in units of validator weight.}\label{tab:signed}
+\end{table}
+Only one offer on market 1-2 can win. Consequently the selected surplus is $38+26=64$, even though miner 2 offers more surplus than miner 3. Without miner 1 the exchange retains market 1-3 and accepts miner 2, yielding $W_{-1}=56$. Without miner 3 it retains miner 1 and adds market 5-6, yielding $W_{-3}=58$. The two transfers are equal even though only the first is set by a rival quoting the same pair of events. Substitution gives
+\[
+ T_1=12+64-56=20,\qquad T_3=14+64-58=20.
+\]
+
+For each winning identifier $j$, let $D_j$ indicate that all its awarded orders pass the final checks. The \href{https://github.com/humdinger-g/posterior/blob/main/subnet/validator.py}{validator} compares the original records with the expiry records and requires filled plus remaining lots to equal initial lots on both sides. Set $D_j=0$ for unsuccessful bidders. With $o$ the reserved owner identifier, the target vector is
+\begin{equation}\label{e:weights}
+ z_j=D_j T_j\quad(j\ne o),\qquad z_o=H-\sum_{j\ne o}z_j .
+\end{equation}
+Every winning order passed the delivery checks. The weights for UIDs 2 and 4 remain zero throughout. For UIDs $(0,1,3)$ the SDK encodes the weights $(60,20,20)$ as $(65535,21845,21845)$. Reducing the reported remaining quantity of the first quote by one lot without recording a fill instead gives $(80,0,20)$. Verification withholds the failed miner's weight without reopening the auction.
+
+The positive requests in this record illustrate the payment calculation but fail a best-response test under the cost assumptions of Proposition~\ref{p:entry}. Because selection in this round adds no obligation, every entrant can weakly maximize its payoff by requesting zero. Against the recorded rivals, miner 2 alone could change its request from 20 to zero and earn 12 instead of zero. If all miners request zero, miner 1 has a free substitute and miner 3 earns only $40-30=10$. The same depth now produces $(90,0,10)$. The difference between the two vectors arises entirely from the bids, with entry held fixed.
+
+The \href{https://github.com/humdinger-g/posterior/blob/main/paper/replay.py}{replay} verifies the recorded signatures, reconstructs the balances in \eqref{e:balance}, and compares \eqref{e:replace} with the allocation routine for all $4^6$ profiles of two dealers on three markets with values $(3,2,1)$. Each dealer may omit a market or request zero, one or two units. Testing all three award limits gives 12,288 comparisons. A separate \href{https://github.com/humdinger-g/posterior/blob/main/subnet/test_local.py}{integration test} runs a fresh signed round with zero requests. The local EVM supplies the execution records to both validators, so agreement establishes reproducibility given the shared record. The vector in \eqref{e:weights} is a proposed allocation before network consensus, and the amounts are not realized token payments.
+
+\section{Entry into a Conditional Market}\label{s:entry}
+
+Throughout Sections~\ref{s:entry} and~\ref{s:pool} we select the weakly dominant zero bid, assume full delivery and take each unit of weight to have the same fixed value to every dealer. This last assumption permits us to express funding costs in weight units.
+
+\subsection{Equilibrium entry and the probability of coverage}
+
+Begin with a market of value $v$ whose potential dealers serve only this market. Hold all offers elsewhere fixed and publicly known, and let $w$ be the $k$th highest surplus available on the other markets, padding with zeros if necessary. Assume $V=v-w>0$. When exactly one dealer enters, its removal frees a slot for an alternative worth $w$, so the pivot payment is $V$. When two or more enter, the withdrawal of any one leaves the surplus unchanged and all payments on this market vanish.
+
+There are $n\ge2$ potential dealers, who privately observe their funding rates $\theta_j$ and then decide simultaneously whether to enter. Rates are independent draws from a continuous distribution $F$ on the nonnegative reals, with $F(0)=0$ and $F(t)>0$ for $t>0$. We specialize the entry cost to $M\theta_j$, where $M$ is the collateral value derived in Section~\ref{s:depth}. If each rival enters with probability $p$, the expected gain from entry for dealer $j$ is
+\begin{equation}\label{e:u}
+ V(1-p)^{n-1}-M\theta_j.
+\end{equation}
+The probability that a dealer earns a payment conditional on entering is thus the probability that the market would otherwise have remained empty.
+
+\begin{theorem}\label{t:main}
+For $M>0$ the symmetric equilibrium in this class is unique up to zero-probability types. Entry probability $p$ solves
+\begin{equation}\label{e:p}
+ p=F\left(\frac{V}{M}(1-p)^{n-1}\right).
+\end{equation}
+Coverage probability $\rho$ and expected payment $P$ satisfy
+\begin{align}
+ \rho&=1-(1-p)^n,\label{e:rho}\\
+ P&=Vnp(1-p)^{n-1}.\label{e:pay}
+\end{align}
+Suppose $F(t)\sim\lambda t^\alpha$ as $t\downarrow0$, with $\lambda,\alpha>0$. As $M\to\infty$ with fixed $V$, let $n$ vary so that $n(V/M)^\alpha\to z$. If $0<z<\infty$, then
+\begin{equation}\label{e:limit}
+ \rho\to1-e^{-x},\quad P/V\to xe^{-x},
+\end{equation}
+where $x>0$ uniquely solves $xe^{\alpha x}=\lambda z$. If $z=0$ coverage tends to zero, and if $z=\infty$ it tends to one.
+\end{theorem}
+\begin{proof}
+A dealer enters whenever its rate is below $V(1-p)^{n-1}/M$, with indifference only on a null set. The implied entry probability decreases weakly and continuously from $F(V/M)>0$ to zero as $p$ runs from zero to one, giving a unique fixed point. The probabilities of at least one entrant and exactly one entrant yield \eqref{e:rho} and \eqref{e:pay}, respectively.
+
+Since $p\le F(V/M)\to0$, a finite limit $z$ implies that $np$ remains bounded. Along a subsequence on which $np\to x$, the lower tail of $F$ gives
+\[
+ np=(1+o(1))\lambda n(V/M)^\alpha
+ (1-p)^{\alpha(n-1)}.
+\]
+Here $(n-1)\log(1-p)\to-x$, so every such subsequence satisfies $xe^{\alpha x}=\lambda z$. The left side increases strictly from zero to infinity on the nonnegative half-line, which proves convergence of $np$ and hence \eqref{e:limit}, including the zero limit when $z=0$. If $z=\infty$, a bounded subsequence of $np$ would have a convergent subsequence along which the right side of the preceding display diverged. Consequently $np\to\infty$, implying $(1-p)^n\le e^{-np}\to0$.
+\end{proof}
+
+\begin{corollary}\label{c:scaling}
+Under the tail condition of Theorem~\ref{t:main} and the price bounds in \eqref{e:linear}, coverage stays bounded away from zero and one as $K$ grows if and only if $n=\Theta(K^\alpha)$ for either cash requirement, holding $V$ and $C$ fixed. Under fixed contract depth at a common spread, coverage is independent of $K$ at fixed $n,D,V,s$.
+\end{corollary}
+\begin{proof}
+For either cash requirement $M=\Theta(K)$, so the assertion follows by taking subsequential limits of $n(V/M)^\alpha$ in the extended nonnegative reals. For contract depth substitute $M=D(1-s)$ in \eqref{e:p}.
+\end{proof}
+
+For a target probability $\rho_*\in(0,1)$, putting $x_*=-\log(1-\rho_*)$ yields the more precise requirement
+\[
+ n\sim \frac{x_*e^{\alpha x_*}}{\lambda}(M/V)^\alpha .
+\]
+As $z$ increases, the solution $x$ increases and limiting coverage rises towards one. The limiting payment share $xe^{-x}$ peaks at $x=1$, where coverage is only $1-e^{-1}$. Beyond this point a larger pool relative to the funding requirement makes a sole entrant increasingly unlikely. Both an empty book and a book with several entrants cost the exchange nothing.
+
+\subsection{The timing of the deposit}
+
+The dependence of coverage on collateral arises because an unsuccessful dealer bears the expense of funding its offer. Suppose instead that bidding is costless and the exchange can compel the winner alone to post the orders after selection. The incremental cost is now $M\theta_j$, and under truthful bidding the market opens whenever the lowest such cost is below $V$. Continuity gives
+\begin{equation}\label{e:late}
+ \rho_{\rm after}=1-[1-F(V/M)]^n.
+\end{equation}
+Since $p\le F(V/M)$, postponing the deposit weakly increases coverage. In the interior limit of Theorem~\ref{t:main} the probability in \eqref{e:late} tends to $1-e^{-\lambda z}$, strictly above $1-e^{-x}$ because $\lambda z=xe^{\alpha x}>x$. The gap measures the loss in coverage from requiring funded orders before selection when later delivery would be enforceable.
+
+The invariance of contract depth to the number of branches is also specific to the source of the entry cost. A fee $f$ for posting each branch replaces $M\theta_j$ by $M\theta_j+Kf$ in \eqref{e:u}. Once $Kf\ge V$, even a dealer certain of being the only entrant will almost surely decline to participate.
+
+\subsection{Binding offers before funding}\label{s:assignment}
+
+An exchange could ask dealers to report their costs before making any deposit. With one market per dealer, these reports describe alternatives. A dealer offering to serve three markets needs the capital for just one. Let $d_{jm}$ be the amount dealer $j$ requests to fund market $m$, and let $\mathcal M_k$ consist of matchings of at most $k$ dealer--market pairs. Define
+\[
+ F(d)=\max_{M\in\mathcal M_k}\sum_{(j,m)\in M}(v_m-d_{jm}).
+\]
+After fixing a maximizing matching, require each selected dealer to fund its assigned book. On delivery pay dealer $j$ assigned to $m$ the amount $d_{jm}+F(d)-F_{-j}(d)$, where deletion removes the dealer's entire menu. Unselected dealers neither post nor receive a transfer.
+
+\begin{proposition}\label{p:after}
+Suppose dealers can commit to delivery, each incurs a cost $e_{jm}$ only when assigned to $m$, and all costs lie on the bid grid. Reporting the cost of each feasible assignment is weakly dominant. At these reports the assignment attains the largest potential in Proposition~\ref{p:order}. Total transfers are at most $H$.
+\end{proposition}
+\begin{proof}
+Fix the other menus. For any assignment induced by a report, the dealer receives the reported surplus of the other assigned pairs plus the value of its own assignment less its true cost, minus $F_{-j}$. This expression also gives zero when the dealer is unassigned, since in that case $F=F_{-j}$. Reporting true costs maximizes the expression over matchings. The resulting objective is exactly the maximum net value characterized in Proposition~\ref{p:order}. Removing one pair leaves all other assignments feasible, so its transfer is at most $v_m\le H/k$.
+\end{proof}
+
+The comparison with early funding holds the feasible services and their costs fixed. It changes what the auction can learn about a dealer who could replace a winner. In the early auction that dealer must finance a competing order to affect the payment. In the later auction it need only stand ready to finance the order if selected.
+
+\section{A Common Budget for Several Markets}\label{s:pool}
+
+When other dealers make their entry decisions at the same time, a dealer no longer knows what would replace its offer. Consider $L$ identical markets, each with its own pool of $n$ dealers and inventory requirement $M$. Rates are independent across all dealers. For a budget $H$ and an award limit $1\le k\le L$, assign each market value $H/k$ and treat transfers as divisible.
+
+If $J$ markets attract at least one dealer, the exchange obtains surplus $(H/k)\min(J,k)$. Removing the sole entrant on a market reduces this surplus by $H/k$ when $J\le k$ and by zero otherwise. In particular, when $J>k$ the exchange fills every slot without making a payment, irrespective of how ties are broken. At a common coverage probability $r$ the probability that fewer than $k$ other markets open is
+\[
+ G_k(r)=\Pr\{\mathrm{Bin}(L-1,r)<k\}.
+\]
+For $0<r<1$, let $p_r=1-(1-r)^{1/n}$ denote the individual entry probability required to attain $r$. Assume $F$ is strictly increasing wherever it takes values in $(0,1)$. Write $F^{-1}$ for its inverse on $(0,1)$. Solving \eqref{e:p} for the value of a market in isolation gives the budget
+\begin{equation}\label{e:single}
+ h(r)=M\frac{F^{-1}(p_r)}{(1-p_r)^{n-1}} .
+\end{equation}
+The marginal dealer bears the cost in the numerator on every entry, receiving compensation only with the probability in the denominator. Under a common budget that probability falls by a further factor $G_k(r)$.
+
+\begin{theorem}\label{t:pool}
+Among symmetric equilibria with zero bids, the minimum budget that sustains coverage of at least $r$ on each market for an award limit $k$ is
+\begin{equation}\label{e:pool}
+ H_k(r)=h(r)\frac{k}{G_k(r)} .
+\end{equation}
+For fixed $r\in(0,1)$, any minimizing limit $k_L$ satisfies, as $L\to\infty$,
+\begin{align}
+ k_L &= Lr+\sqrt{Lr(1-r)\log L}\,(1+o(1)),\label{e:reserve}\\
+ H_{k_L}(r)&\sim Lr h(r).\nonumber
+\end{align}
+\end{theorem}
+\begin{proof}
+If all rivals enter independently with probability $p$, a dealer's expected revenue conditional on entering is
+\[
+ \frac Hk(1-p)^{n-1}G_k\big(1-(1-p)^n\big).
+\]
+This expression decreases continuously to zero. Applying $F$ to revenue divided by $M$ gives a unique fixed point by the argument of Theorem~\ref{t:main}. Equating revenue at $p_r$ to $MF^{-1}(p_r)$ yields \eqref{e:pool}, which increases strictly with $r$.
+
+For the minimization, write $X\sim\mathrm{Bin}(L-1,r)$, $f_j=\Pr(X=j)$ and $G_k=\Pr(X<k)$. Comparing adjacent limits shows that
+\begin{equation}\label{e:adjacent}
+ H_{k+1}<H_k\quad\Longleftrightarrow\quad k f_k>G_k .
+\end{equation}
+The difference $D_k=k f_k-G_k$ has increments $D_{k+1}-D_k=(k+1)(f_{k+1}-f_k)$. Taking $G_0=f_L=0$, the sequence increases weakly from $D_0=0$ to a mode of the binomial mass function and then decreases weakly to $D_L=-1$. For large $L$ the minimizing limit is at the change of sign on the decreasing portion, allowing either adjacent limit in case of equality.
+
+Put $N=L-1$, $\sigma^2=Nr(1-r)$ and consider integers $k=Nr+c\sigma\sqrt{\log L}+O(1)$ for fixed $c>0$. Chebyshev's inequality gives $G_k\to1$. To locate the crossing in \eqref{e:adjacent}, write $t=k/N$ and use Stirling's formula to obtain
+\[
+ \log f_k=-N\left[t\log\frac{t}{r}+(1-t)\log\frac{1-t}{1-r}\right]
+             -\tfrac12\log(2\pi Nt(1-t))+o(1).
+\]
+The bracket has second derivative $1/[r(1-r)]$ at its minimum $t=r$, and $N|t-r|^3=o(1)$. Thus $\log(k f_k)=\tfrac12(1-c^2)\log L+O(1)$. For $0<c<1$ the product $k f_k$ diverges, while for $c>1$ it tends to zero. Bracketing the crossing between $c=1-\delta$ and $c=1+\delta$ for arbitrary $0<\delta<1$ proves \eqref{e:reserve}. Since $G_{k_L}\to1$ and $k_L/L\to r$, the budget equivalent follows from \eqref{e:pool}.
+\end{proof}
+
+If the exchange instead sets $k=\lceil Lr\rceil$, the central limit theorem gives $G_k(r)\to1/2$. A dealer who is alone in its market would then forgo payment about half the time because another market could take its place. Compensating for that risk requires a budget asymptotically twice the minimum, even though the two award limits differ by a vanishing fraction of $L$.
+
+The distinction between the reserve and the realized payment is essential here. For any limit implementing $r$, each entrant has expected revenue $MF^{-1}(p_r)$ conditional on entry. Summing over the potential dealers gives an expected total payment of
+\[
+ Lnp_r MF^{-1}(p_r)=Lnp_r(1-p_r)^{n-1}h(r),
+\]
+which is independent of $k$. The choice of limit affects the exchange's ability to honor its largest possible obligation. The choice of depth affects both the reserve and expected payments through $M$. At fixed $n,F,r$, doubling the inventory requirement doubles both amounts for every $L$.
+
+\section{Numerical Checks}\label{s:checks}
+
+We chose a family of partitions for which the conditional forecasts and the target price remain fixed as branches are added. Setting $\ell_i=u_i=1/2$ in every branch ensures that the price of $A$ is $1/2$ for any positive parent prices summing to one. With $V=1$, $D=2$ and $C=1/2$, the two requirements coincide in collateral value for $K=2$. Thereafter $M_D=2$ while $M_C=M_C^{\mathrm{eq}}=K$. We use $F(t)=\min(t^\alpha,1)$ for $t\ge0$.
+
+\begin{figure}[!htbp]
+\centering
+\pgfplotsset{every axis/.append style={width=.494\textwidth,height=5.8cm,xmode=log,log basis x=2,xmin=2,xmax=128,ymin=0,ymax=1,xtick={2,4,8,16,32,64,128},xticklabels={2,4,8,16,32,64,128},grid=major,grid style={gray!22},tick label style={font=\footnotesize},label style={font=\small},legend style={font=\scriptsize,draw=none,fill=white,at={(.02,.04)},anchor=south west},xlabel={Number of branches $K$},ylabel={Coverage probability}}}
+\begin{tikzpicture}\begin{axis}
+\addplot[black,densely dashed,thick] table[x=K,y=fixed]{coverage.dat};
+\addplot[blue!70!black,thick] table[x=K,y=cash]{coverage.dat};
+\addplot[red!80!black,dashdotted,thick] table[x=K,y=scale]{coverage.dat};
+\legend{Contracts {$n=16$},Cash {$n=16$},Cash {$n=8K$}}
+\end{axis}\end{tikzpicture}\hfill
+\begin{tikzpicture}\begin{axis}[legend style={at={(.98,.97)},anchor=north east}]
+\addplot[red!80!black,dashdotted,thick] table[x=K,y=thick]{coverage.dat};
+\addplot[blue!70!black,thick] table[x=K,y=cash]{coverage.dat};
+\addplot[black,densely dashed,thick] table[x=K,y=thin]{coverage.dat};
+\legend{$\alpha=1/2$,$\alpha=1$,$\alpha=2$}
+\end{axis}\end{tikzpicture}
+\caption{Probability of opening a complete book, computed from \eqref{e:p}. The left panel holds funding rates uniform and varies the number of potential dealers. The right panel fixes the pool at 16 dealers and varies the lower tail of funding rates under the cash requirement.}\label{f:curves}
+\end{figure}
+
+For uniform rates and 16 potential dealers, the probability of coverage under the cash requirement falls from $0.818$ to $0.107$ between $K=2$ and $K=128$ (Figure~\ref{f:curves}). With $n=8K$ the corresponding probability at $K=128$ is $0.800$, close to the limit $1-e^{-x}\simeq0.799$ obtained by solving $xe^x=8$. Under the contract requirement the horizontal line in the left panel conceals a decline in purchasing capacity. When the branches are equiprobable, a customer can spend at most $1/K$ per side against any one dealer.
+
+\begin{table}[!htbp]
+\centering\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+&\multicolumn{2}{c}{Coverage}&\multicolumn{2}{c}{Transfer$/V$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$K$ & Theory& Replay & Theory & Replay\\\midrule
+\csname @@input\endcsname checks.tex
+\bottomrule\end{tabular}
+\caption{Coverage and payments under the cash requirement with 16 potential dealers and uniform rates. Each replay column averages 20,000 independent rounds per row.}\label{tab:replay}
+\end{table}
+
+To distinguish numerical solution of the entry equation from execution of the auction, we draw independent rates, apply the equilibrium cutoff and submit a zero bid for each entrant to the same allocation routine used by Posterior. Table~\ref{tab:replay} compares the resulting frequencies with the two distinct events in Theorem~\ref{t:main}. Both the indicator of coverage and the payment divided by $V$ are Bernoulli variables here, giving a standard error of at most $1/(2\sqrt{20000})<0.0036$ for each reported mean. This exercise checks the allocation routine conditional on the specified behavior of dealers.
+
+For several markets we can check the payment calculation without sampling. When two dealers per market enter independently with probability $1/2$, each of the $4^L$ profiles has the same probability. With a unit award, the sum of all payments over those profiles is
+\[
+ 2L\sum_{j=0}^{k-1}\binom{L-1}{j}3^j .
+\]
+Indeed, for each of $L$ focal markets we may choose either dealer as sole entrant, select $j<k$ other markets and assign each one any of three nonempty entry profiles. We verified the payment to every entrant for all award limits and $L=1,\ldots,5$, including cases in which several equal bids compete for the last award.
+
+The size of the reserve effect at moderate $L$ can be seen by minimizing \eqref{e:pool} at $r=1/2$. Relative to the budget required when every market can receive an award, the minima are
+\begin{center}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Markets $L$ & 8 & 32 & 128 & 512\\
+Optimal $k_L$ & 6 & 20 & 74 & 280\\
+$H_{k_L}/H_L$ & .800 & .676 & .601 & .556\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $L=512$, symmetry gives $G_{256}(1/2)=1/2$, so the budgets required at 256 and 512 slots coincide exactly. Increasing the limit from 256 to 280 allows the exchange to reduce its reserve by $44.4\%$ at the same coverage probability. The \href{https://github.com/humdinger-g/posterior/blob/main/paper/coverage.py}{replication code} compares the first minimum found by exhaustive search with the first crossing of the inequality in \eqref{e:adjacent} for $L=1,\ldots,128$ and $L=512$, at the nine coverage targets $0.1,0.2,\ldots,0.9$.
+
+\subsection{Selection among entry equilibria}\label{s:runs}
+
+For the experiment in Proposition~\ref{p:order} we use three pairs of contracts drawn from a snapshot of Polymarket on 21 December 2026. Scaling the geometric mean of the two contracts' reported daily volumes to a maximum of 50 and rounding gives values $(50,31,28)$. These serve as priorities chosen by the exchange. Turnover on either underlying contract gives no direct observation of demand for the conditional claim.
+
+Four dealers can each finance one book of 100 contracts per side. The two slots share a budget of 100. We draw independent $\theta_j$ uniformly on $[1,38]$ and set
+\[
+ e_{jm}=\theta_j(1-s_j)(1+R_{jm}/4),
+\]
+rounded to three decimals, where $s_j$ is the full spread as a fraction of a parent and $R_{jm}$ runs from zero for the dealer's preferred market to two for its last choice. The spread adjustment follows from the collateral required for 100 contracts when $\theta_j$ is the cost per 100 units of capital. The rank adjustment is an assumption about specialization. Four prompts to the same language model produced spreads of 2.4, 2.0, 2.4 and 2.4 percentage points. All four responses ranked the markets in increasing order of $v_m$. We hold these responses fixed throughout.
+
+For each of 5,000 draws we compute the potential of every matching and run the adjustment process from an empty book in all 24 orders. Indifferent dealers retain their current choice, with market order breaking ties among strictly improving best responses. We also draw one order uniformly for each cost vector. Table~\ref{tab:priority} reports the resulting means. The best fixed order is chosen once using all draws, whereas the best order for a draw is chosen after observing its costs.
+
+\begin{table}[htbp]
+\centering
+\caption{Net value of service under alternative entry priorities. Each row uses the same cost draws. The last row is a bound obtained by direct assignment.}\label{tab:priority}
+\begin{tabular}{lr}
+\toprule
+Selection rule & Mean $\Phi$\\
+\midrule
+Worst order for each draw & 23.219\\
+Uniform average over all orders & 39.151\\
+One random order per draw & 39.307\\
+Best fixed order & 39.343\\
+Best order for each draw & 50.896\\
+Maximum over all matchings & 50.896\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The random order filled both slots in 97.78\% of draws and attained the maximum in 18.42\%. Its aggregate net value was 77.23\% of the attainable total. The first figure would suggest little scope for improvement if we recorded only whether a customer could trade. Most of the forgone value arose in draws with both slots occupied. Indeed, even assigning the entire gross value of 81 to the gap on every draw with an empty slot accounts for at most $0.0222\times81$ of the mean shortfall of 11.59.
+
+Doubling the rates on the same draws reduced the frequency of filling both slots to 52.30\%. These comparisons concern the entry game at specified costs. The \href{https://github.com/humdinger-g/posterior/blob/main/subnet/simulation.py}{simulation} recomputes allocations and payments with the auction routine. It neither samples new model responses nor estimates the funding rates of actual dealers.
+
+\subsection{Funding the selected assignment}\label{s:implementation}
+
+We repeated the comparison on the same draws using the rule of Section~\ref{s:assignment}. Each dealer reported its three costs in thousandths of a weight unit. The allocation routine processes dealers one at a time, retaining the best matching for each subset of occupied markets. For every draw we independently enumerated all feasible matchings and checked that the two objective values agreed.
+
+\begin{table}[htbp]
+\centering
+\caption{Outcomes per round with the same four dealers, two slots and three markets. Net value deducts the resources used to fund orders. Transfers are reported separately.}
+\label{tab:timing}
+\begin{tabular}{lrrr}
+\toprule
+Deposit & Both slots filled & Mean net value & Mean transfer\\
+\midrule
+Before selection & 97.78\% & 39.307 & 78.692\\
+After selection & 95.04\% & 50.896 & 51.078\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difference in coverage in Table~\ref{tab:timing} has the opposite sign from the single-market comparison in~\eqref{e:late}. With one dealer per book and one book per dealer, the cheapest supplier of a low-value market may also be the only inexpensive supplier of a high-value market. Assigning that dealer to the latter can make leaving a slot empty efficient. For instance, take two markets worth 50 and 30 and two dealers with costs $(1,2)$ and $(40,40)$. If the second dealer enters first, it chooses the first market and the other dealer takes the second, producing net value $10+28=38$. Assigning the first market to the first dealer alone yields 49. Neither dealer can accomplish the reassignment by switching unilaterally.
+
+In a \href{https://github.com/humdinger-g/posterior/blob/main/demo/market-testnet.json}{signed round} the four dealers used rates $(8,11,7,13)$. The validators selected dealer 1 for the second market and dealer 3 for the first. The reported surplus was 60.992, falling to 57.277 without dealer 1 and to 55.813 without dealer 3. Their respective transfers were therefore $9.760+3.715=13.475$ and $10.248+5.179=15.427$. Both validators signed the matching before either deposit and checked the four orders against the signed terms after eight local fills. The 71.098 remaining units received the same treatment as in Section~\ref{s:signed}.
+
+Withholding a transfer cannot guarantee that a dealer will deliver. Suppose a selected dealer fails with probability $f$, the same for every assignment, and a failure precludes both the benefit and the funding cost of that pair. With no replacement the expected net value on these draws falls to $(1-f)50.896$. It exceeds the early-funding benchmark as long as $f<1-39.307/50.896$, approximately 22.8\%. This calculation holds the reports and assignment fixed. A failure that occurs after costs have been incurred is more expensive, and an operator controlling a substitute may have a separate incentive to submit an offer it never intends to honor.
+
+\section{Dealer Identity and Delivery Risk}\label{s:delivery}
+
+We return to the early auction, in which a dealer may fund several markets. The payment formula treats a dealer as the collection of offers that disappear together when the exchange recomputes the allocation. In a subnet the observable unit is a registered identifier, and an operator may control more than one. Under full delivery, an operator capable of serving all its bids under a single identity cannot increase its utility by dividing the same capabilities among several identifiers at unchanged entry cost. In the capacity-one auction, splitting identities can change the set of feasible assignments, so this conclusion does not extend to an operator who can use several identifiers to bypass the capacity limit. The proof for the early auction in \app{a:aliases} specializes the diminishing-returns argument of \citet[Theorem~3]{karaca} to the award constraint used here.
+
+This conclusion depends on the treatment of failed orders. Posterior withholds the entire payment to an identifier when any market assigned to it fails verification. A dealer who divides a portfolio among identifiers can therefore retain part of the payment after a failure that would otherwise forfeit the whole amount. To measure this effect, fix the offers, allocation and underlying delivery events. Let $T$ be the original transfer, $T_g$ the transfer assigned to group $g$ after relabeling, and $D_g$ the event that every obligation in that group is fulfilled. Write $D=\bigcap_g D_g$.
+
+\begin{proposition}\label{p:failure}
+If relabeling leaves the services supplied and their costs unchanged, then $\Delta=T-\sum_g T_g\ge0$ and the expected gain from relabeling is
+\begin{equation}\label{e:gain}
+ \sum_g T_g\Pr(D_g\setminus D)-\Delta\Pr(D).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Applying Lemma~\ref{l:sub} in \app{a:aliases} to the group identifiers gives $\Delta\ge0$, since the requested amounts on the winning services sum to the same value before and after the split. As $D\subseteq D_g$, subtracting $T\Pr(D)$ from $\sum_gT_g\Pr(D_g)$ gives \eqref{e:gain}.
+\end{proof}
+
+For groups serving distinct markets with a slack award constraint even after replacement, the transfer calculation separates by market and $\Delta=0$. A split is then strictly profitable whenever a group with positive transfer can succeed while another fails. At the opposite extreme, if all groups fail together, the dealer obtains no protection from splitting and bears the full reduction in transfers whenever delivery succeeds. The joint distribution of failures thus matters even for operators whose actions leave the physical orders unchanged.
+
+\section{Discussion}
+
+The model suggests a difficulty in evaluating a liquidity program from its payment history. An auction that rarely pays can be serving almost every market or almost none, and a market that opens reliably can still accommodate vanishingly small cash orders. The observations needed to distinguish these cases are available before settlement. For each advertised market one can record the opening inventory on each side, convert the smaller order to cash at the prevailing parent price, and retain observations of markets that received no orders. Recording the collateral of unsuccessful bidders separately would also permit a direct comparison of funding before and after selection.
+
+The benchmark in Section~\ref{s:signed} fixes the midpoints, whereas the dealers in Section~\ref{s:runs} form their own quotes. A dealer free to choose its own midpoint could place a narrow spread far from any price at which customers wish to trade. A comparison of procurement rules would therefore have to measure execution quality as well as availability. In particular, two dealers meeting the same size and spread requirements need not provide economically interchangeable quotes, even though the auction treats them as substitutes.
+
+The reserve in Theorem~\ref{t:pool} is measured in units that dealers value equally. The subnet computes target weights, whose realized value depends on issuance and validator consensus \citep{bt}. Applying the reserve calculation to network payments would require an estimate of the value dealers assign to one unit of weight at entry.
+
+\begin{thebibliography}{99}
+\small
+\bibitem[Bittensor(2026)]{bt} Bittensor. 2026.
+\href{https://www.bittensor.com/docs/internals/consensus}{Yuma Consensus} and \href{https://www.bittensor.com/docs/concepts/emission-weights}{Emission weights}. Protocol documentation.
+\bibitem[Clarke(1971)]{clarke} Edward H. Clarke. 1971. Multipart pricing of public goods. \emph{Public Choice}, 11:17--33.
+\bibitem[Groves(1973)]{groves} Theodore Groves. 1973. Incentives in teams. \emph{Econometrica}, 41(4):617--631.
+\bibitem[Hanson(2003)]{hanson} Robin Hanson. 2003. \href{https://mason.gmu.edu/~rhanson/combobet.pdf}{Combinatorial information market design}. \emph{Information Systems Frontiers}, 5(1):107--119.
+\bibitem[Karaca et~al.(2018)]{karaca} Orcun Karaca, Pier Giuseppe Sessa, Neil Walton, and Maryam Kamgarpour. 2018. \href{https://arxiv.org/abs/1711.06774v5}{Designing coalition-proof reverse auctions over continuous goods}. arXiv:1711.06774v5.
+\bibitem[Kroer et~al.(2016)]{kroer} Christian Kroer, Miroslav Dud\'ik, S\'ebastien Lahaie, and Sivaraman Balakrishnan. 2016. \href{https://arxiv.org/abs/1606.02825}{Arbitrage-free combinatorial market making via integer programming}. arXiv:1606.02825.
+\bibitem[Monderer and Shapley(1996)]{potential} Dov Monderer and Lloyd S. Shapley. 1996. Potential games. \emph{Games and Economic Behavior}, 14(1):124--143.
+\bibitem[Moreno and Wooders(2011)]{moreno} Diego Moreno and John Wooders. 2011. \href{https://economia.uc3m.es/dmoreno/Moreno-WoodersRAND2011.pdf}{Auctions with heterogeneous entry costs}. \emph{RAND Journal of Economics}, 42(2):313--336.
+\bibitem[Seer(2026)]{seer} Seer. 2026. \href{https://seer-3.gitbook.io/seer-documentation/getting-started/navigate-our-site/conditional-markets}{Conditional markets}. Protocol documentation, accessed December 2026.
+\bibitem[Weesie(1994)]{weesie} Jeroen Weesie. 1994. \href{https://doi.org/10.1177/0022002794038003008}{Incomplete information and timing in the volunteer's dilemma: A comparison of four models}. \emph{Journal of Conflict Resolution}, 38(3):557--585.
+\end{thebibliography}
+
+\appendix
+\section{Consistency Across Branches}\label{a:prices}
+
+Assume both target outcomes are possible in every branch. For a target price $a$, conditional marks $q_i\in[\ell_i,u_i]$ are jointly consistent with the parent prices precisely when $\sum_i b_iq_i=a$. Necessity follows from replication, while sufficiency follows by assigning probability masses $b_iq_i$ and $b_i(1-q_i)$ to the two cells in branch $i$. Because the image of the remaining quote intervals under the weighted sum is an interval, the sharp bounds on $q_j$ are
+\begin{align*}
+ q_j&\ge\max\left\{\ell_j,\frac{a-\sum_{i\ne j}b_i u_i}{b_j}\right\},\\
+ q_j&\le\min\left\{u_j,\frac{a-\sum_{i\ne j}b_i\ell_i}{b_j}\right\}.
+\end{align*}
+In the absence of quotes the intervals are $[0,1]$, so the full unit interval is feasible for $q_j$ whenever $b_j\le\min(a,1-a)$. A logically impossible cell must first be assigned zero mass. If several overlapping partitions are traded, satisfying each partition's constraints separately need not give a single pricing measure for all of them.
+
+A subdivision can also leave the information conveyed by the partition unchanged. Let $B$ denote the branch index and $h_2(t)=-t\log_2 t-(1-t)\log_2(1-t)$ the binary entropy in bits. Under the pricing measure,
+\[
+ I_Q(A;B)=h_2(a)-\sum_i b_i h_2(q_i).
+\]
+If a branch is split into subbranches with identical conditional marks and quotes, the entropy contributions of the children sum to that of the parent. The same additivity holds for the contract requirement in \eqref{e:qty}, whereas in \eqref{e:cash} each child contributes the entire cash requirement of the original branch. Repeating the subdivision can therefore raise the collateral cost without bound at constant mutual information.
+
+\section{Offers Under Several Identifiers}\label{a:aliases}
+
+For fixed offers let $W(R)$ denote the optimum in \eqref{e:W} over dealers in $R$. For $t>0$, write $C_j(t)$ for the set of markets on which dealer $j$ offers surplus of at least $t$.
+
+\begin{lemma}\label{l:sub}
+$W$ is submodular. In particular for disjoint sets $R,D$ and $S=R\cup D$,
+\begin{equation}\label{e:alias}
+ \sum_{j\in D}\big[W(S)-W(S\setminus\{j\})\big]
+ \le W(S)-W(R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At threshold $t$ the number of selected surpluses at least $t$ equals the number of distinct markets offered at that threshold up to the award limit. Integrating over thresholds gives
+\[
+ W(R)=\int_0^\infty \min\left(k,\left|\bigcup_{j\in R}C_j(t)\right|\right)\,dt .
+\]
+At each threshold an additional dealer contributes the smaller of the number of newly covered markets and the number of remaining slots. Both quantities decrease weakly as $R$ grows, and the inequality between marginal contributions is preserved by integration. Adding members of $D$ to $R$ in any order therefore yields a total gain at least as large as the sum of their individual gains when each is added last.
+\end{proof}
+
+Suppose an operator controls identifiers $D$ and faces rivals $R$. For every service won by an identifier in $D$, add the difference between its request and its true incremental cost to both sides of \eqref{e:alias}. The left side becomes the combined utility of the identifiers before entry costs. On the right these adjustments evaluate the chosen allocation at the operator's true costs and the rivals' reports. If the operator could deliver all the same services under one identity, this allocation remains feasible for it and its adjusted surplus cannot exceed the optimum under a single truthful report. Subtracting $W(R)$ and the common entry cost proves the claim of Section~\ref{s:delivery}.
+
+An agreement between a winner and a losing dealer is a different deviation. For two dealers with costs $c_1<c_2<V$ in the single-market problem of Section~\ref{s:entry}, a truthful winner receives $c_2$. Raising the second request to $V$ raises the transfer to $V$ while leaving the first dealer selected. Because the losing order remains executable, both entry costs are unchanged and the two dealers gain $V-c_2$ in total.
+\end{document}

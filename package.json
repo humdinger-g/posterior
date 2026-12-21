@@ -1,0 +1,1 @@
+{"name":"posterior","private":true,"type":"module","scripts":{"test":"node --test contracts/*.test.mjs"},"devDependencies":{"solc":"0.8.30","ethers":"6.15.0","ganache":"7.9.2","playwright-core":"1.56.1"}}

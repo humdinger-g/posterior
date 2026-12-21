@@ -1,0 +1,89 @@
+{
+  "suppliers": {
+    "1": {
+      "surplus": 56.957,
+      "payment": 99.6,
+      "awards": 1.992
+    },
+    "2": {
+      "surplus": 67.7425,
+      "payment": 53.7005,
+      "awards": 2.0
+    },
+    "4": {
+      "surplus": 74.085,
+      "payment": 34.3645,
+      "awards": 2.0
+    },
+    "8": {
+      "surplus": 77.4515,
+      "payment": 26.4895,
+      "awards": 2.0
+    }
+  },
+  "coalition": {
+    "honest": 8,
+    "best": 18,
+    "profitable": 1564,
+    "cases": 2601,
+    "example": [
+      12,
+      30
+    ]
+  },
+  "backup": {
+    "20": {
+      "honest": 8,
+      "best": 8,
+      "profitable": 0,
+      "cases": 2601,
+      "example": [
+        12,
+        20
+      ]
+    },
+    "22": {
+      "honest": 8,
+      "best": 10,
+      "profitable": 689,
+      "cases": 2601,
+      "example": [
+        12,
+        22
+      ]
+    },
+    "25": {
+      "honest": 8,
+      "best": 13,
+      "profitable": 770,
+      "cases": 2601,
+      "example": [
+        12,
+        25
+      ]
+    },
+    "30": {
+      "honest": 8,
+      "best": 18,
+      "profitable": 1564,
+      "cases": 2601,
+      "example": [
+        12,
+        30
+      ]
+    }
+  },
+  "scale": {
+    "bids": 100000,
+    "markets": 1000,
+    "slots": 20,
+    "winning_uids": 20,
+    "milliseconds": [
+      25.95,
+      24.79,
+      24.71,
+      24.63,
+      24.7
+    ]
+  }
+}

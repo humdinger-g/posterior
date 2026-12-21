@@ -1,0 +1,340 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[width=148mm,top=26mm,bottom=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,pdftitle={Information and Incentives in Conditional Prediction Markets},pdfauthor={posterior}]{hyperref}
+\usepackage{tikz}
+\input{brand.tex}
+\linespread{1.035}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\setlength{\bibsep}{4pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1em}
+\widowpenalty=10000 \clubpenalty=10000
+\begin{document}\raggedbottom
+\begin{center}
+{\LARGE Information and Incentives in\\[3pt] Conditional Prediction Markets\par}
+\vspace{10pt}
+\posteriorbrand
+\end{center}
+\begin{abstract}
+A forecast of how a market will respond to an announcement can be valuable even when it implies no revision to today's price. We study a trader whose private signal changes the conditional distribution of a binary outcome across branches of a finite partition while preserving both marginals. At prices equal to public expected payoffs, a risk-averse trader endowed with cash gains nothing from the signal in a static market for the marginal claims. When each branch can be traded separately, the gain in expected log wealth equals the reduction in expected log loss from using the signal to forecast the outcome once the branch is known. We determine how much of this forecasting advantage survives partial disclosure and derive the maximum fee a trader would pay for the signal. We then characterize how spreads and limited depth restrict the trades that finance such research. For traders who already agree on probabilities, we derive the saving from using the same claims to hedge a joint liability.
+\end{abstract}
+
+\section{Introduction}
+
+Before an inflation release, two economists may assign the same probability to a rate cut at the next central bank meeting for quite different reasons. One expects the decision to turn on the inflation figure, while the other believes that the central bank has already settled on a course of action. Even if the economists agree on the entire distribution of the forthcoming figure, they will respond differently to the same announcement. A market for the rate decision and a separate market for inflation could clear without revealing this disagreement.
+
+Consider an exchange that lists claims on a binary outcome $A$ and on each possible realization of a variable $B$. Suppose a trader revises her estimate of the probability of $A$ upwards in one branch of $B$ and downwards in another, by amounts that leave her overall estimate unchanged. If her probabilities for $B$ also remain unchanged, the revision has no effect on her expected payoff from any fixed portfolio of the listed claims. Yet as soon as the value of $B$ becomes known, her forecast of $A$ may differ substantially from the one she would have made without the revision.
+
+This observation suggests a way to measure the value of a conditional market. Take a source of information that leaves both marginal forecasts unchanged, and compare the expected log return available from trading on it today with the improvement it affords an observer who must forecast $A$ after learning $B$. Although the trader must commit capital before the announcement and the observer makes a forecast afterwards, the two values coincide when the trader maximizes expected log wealth and the observer minimizes logarithmic loss. The equality follows because the portfolio that exploits the information pays, in each state, the ratio of the revised conditional probability to the original one.
+
+Allowing the signal to change the marginal forecasts also clarifies the role of early access to news. A trader with early knowledge of $B$ has an advantage in the market for $B$ and may also have an advantage in the market for $A$. In a conditional market a holder of shares in a particular branch decides whether to exchange those shares for a claim on $A$ in that branch. Information that merely changes the probability of reaching the branch cannot improve that decision at fair conditional prices. A signal about the distribution of $A$ within the branch can. We derive the distinction for a trader who holds the parent shares and for one who must first acquire them for cash.
+
+The argument also suggests a qualification to the claim that more precise conditional forecasts improve the aggregate forecast. Opposing errors can cancel in the initial average. The benefit then appears as news shifts the weights placed on the different branches. We show how to measure it for an arbitrary public signal about $B$ and characterize the conditional disagreements that a particular release can never reveal. Finally, we consider the demand for the same securities from traders who have no informational advantage but face liabilities contingent on both events.
+
+\section{Related Literature}
+
+\citet{hanson} develops combinatorial information markets in which participants can express beliefs about combinations of events and considers the difficulty of sustaining trade across numerous contingencies. We restrict attention to one binary outcome and a partition. This setting admits a simple description of the portfolios missing from an exchange that lists only the marginal claims, and of the restrictions that observable prices place on the missing quotes. The latter are a special case of the feasible-payoff approach to coherent pricing in \citet{kroer}.
+
+A separate issue is whether prices eventually reveal the information dispersed among traders. In a dynamic market with strategic traders, \citet{ostrovsky} gives conditions on the traded security under which its price converges in probability to its expectation given the traders' pooled information. We hold prices fixed at the time of trade and ask how much a single price taker would pay to acquire a signal. A trader may find research worthwhile even when the exchange has no way to infer the results of that research from a single order.
+
+Our measure of trading value follows \citet{kelly}, who related the information available to a bettor to the attainable growth rate of wealth. Our measure of forecast improvement uses the relation between proper scoring rules and divergence described by \citet{gneiting}. Holding the signal fixed as we vary the set of securities lets us distinguish the value of observing it from the portion a trader can earn in the existing markets.
+
+\section{Disagreement at Common Marginal Prices}\label{sec:market}
+
+Write $X=\ind_A$ and let $B$ take values in $\{1,\ldots,K\}$, with $K\ge2$. The parent claim $H_i=\ind_{\{B=i\}}$ pays one unit of cash in branch $i$. We initially assume zero interest, frictionless trading at fixed prices, and a public distribution $P$ that prices every listed payoff by expectation. Put
+\[
+ b_i=P(B=i),\qquad q_i=P(X=1\mid B=i),\qquad
+ a=P(X=1)=\sum_i b_i q_i .
+\]
+We take all $2K$ cells to have positive probability unless stated otherwise. The pricing assumption allows us to interpret expected gains as the value of information. Replication arguments below require only that the prices admit a common pricing measure.
+
+The marginal exchange lists the parent claims and the claim $X$. Since the parents sum to one, a static portfolio has payoff
+\begin{equation}\label{eq:add}
+ V(x,i)=c_i+dx .
+\end{equation}
+Here $c_i$ is the holding of parent $i$, with cash absorbed into equal holdings of all parents, and $d$ is the holding of $X$. Even with unrestricted short sales the difference $V(1,i)-V(0,i)$ must be the same in all of them. A conditional exchange permits a parent to be split into complementary securities
+\[
+ Y_i=H_i X,\qquad N_i=H_i(1-X).
+\]
+A quote $q_i$ for $Y_i$ in units of its parent corresponds to a cash price $b_iq_i$. A complete set of YES claims replicates $X$, and the $2K$ cell claims span every payoff on $(X,B)$. Consequently, once the marginal claims are available, just $K-1$ additional linearly independent directions of trade are needed to span this space. An exchange may list every branch for convenience without requiring an independent estimate of every price.
+
+For given marginal prices $a$ and $b=(b_1,\ldots,b_K)^\top$, the feasible values of a conditional quote satisfy
+\begin{equation}\label{eq:bounds}
+ \max\left(0,\frac{a+b_i-1}{b_i}\right)
+ \le q_i\le
+ \min\left(1,\frac{a}{b_i}\right).
+\end{equation}
+Indeed, the other branches must absorb probability mass $a-b_iq_i$ between zero and $1-b_i$, and any amount in that interval can be assigned by taking their conditional probabilities equal. The endpoints describe the closed feasible set, allowing zero mass in individual cells. In particular, whenever $b_i\le\min(a,1-a)$ the marginal prices admit the entire unit interval. Even perfectly measured marginals then leave the conditional probability unrestricted.
+
+Let $[\ell_j,u_j]$ denote the quoted interval in branch $j$, using $[0,1]$ for any unquoted branch. The same argument gives the sharp interval for $q_i$ by intersecting $[\ell_i,u_i]$ with
+\[
+ \left[\frac{a-\sum_{j\ne i} b_j u_j}{b_i},\,
+       \frac{a-\sum_{j\ne i} b_j\ell_j}{b_i}\right].
+\]
+An empty intersection rules out a common pricing measure. Otherwise the width of the intersection measures how much latitude the existing quotes leave for disagreement about branch $i$.
+
+\section{The Trading Value of a Conditional Forecast}\label{sec:trading}
+
+Let $S$ be a finite signal observed privately before trading. The exchange continues to quote the public prices while a trader with one unit of initial wealth chooses a portfolio as a function of $S$. We consider a single round of trade before the realization of $B$, with all positions held to settlement. This timing excludes strategies that trade again after learning the branch. We first assume that every cell retains positive probability after each signal.
+
+For a set of attainable wealth profiles $\mathcal V$ define
+\[
+ G(\mathcal V)=\sum_s P(S=s)\!\!\!\sup_{\substack{V\in\mathcal V,\ V>0\\ \E_P V=1}}
+                \E[\log V(X,B)\mid S=s],
+\]
+where the budget constraint uses the public distribution for the portfolio chosen at each signal realization. Let $G_M$ and $G_C$ denote the values for marginal and complete conditional trading. Without a signal both values are zero by Jensen's inequality, since holding cash gives constant wealth one.
+
+We use natural logarithms throughout. A forecast assigning probability $r$ to the realized outcome incurs loss $-\log r$. The expected reduction in this loss when a forecaster who knows $B$ also observes $S$ is the conditional mutual information
+\[
+ I(X;S\mid B)=\E\!\left[\log\frac{P(X\mid B,S)}{P(X\mid B)}\right],
+\]
+where both probabilities are evaluated at the realized value of $X$.
+
+\subsection{Signals that preserve the marginals}
+
+We first isolate signals that change beliefs about the association between the events while leaving the two marginals intact. Thus, for every realization $s$ with positive probability,
+\begin{equation}\label{eq:pure}
+ P(B=i\mid s)=b_i,\qquad P(X=1\mid s)=a.
+\end{equation}
+Writing $p_i(s)=P(X=1\mid B=i,s)$, the two restrictions imply
+$\sum_i b_i[p_i(s)-q_i]=0$. The revisions can therefore be large as long as they offset one another.
+
+\begin{theorem}\label{th:gain}
+Under \eqref{eq:pure}, an investor with increasing concave utility and one unit of cash and no other exposure cannot improve on cash using the marginal securities. With logarithmic utility the gain from adding conditional claims is
+\begin{equation}\label{eq:value}
+ G_C-G_M=\E_S\sum_i b_i\,D_{\mathrm{KL}}\big(p_i(S)\Vert q_i\big)
+        =I(X;S\mid B),
+\end{equation}
+where $D_{\mathrm{KL}}(p\Vert q)=p\log(p/q)+(1-p)\log((1-p)/(1-q))$. The gain is strictly positive precisely when some conditional forecast changes with positive probability. It equals the expected reduction in logarithmic forecast loss from observing $S$ in addition to $B$.
+\end{theorem}
+
+\begin{proof}
+Every marginal portfolio purchased for one unit has conditional expectation $\sum_i b_i c_i+da=1$ after any realization of $S$, by \eqref{eq:add} and \eqref{eq:pure}. Concavity bounds its expected utility by the utility of retaining the initial wealth.
+
+For the conditional exchange, fix $s$ and abbreviate the public and private cell probabilities by $P_{xi}$ and $P^s_{xi}$. The portfolio $V^s(x,i)=P^s_{xi}/P_{xi}$ costs one. For any other admissible wealth $V$, Jensen's inequality gives
+\[
+ \E\left[\left.\log\frac{V}{V^s}\right|s\right]
+ \le \log\sum_{x,i} P^s_{xi}\frac{V(x,i)}{V^s(x,i)}
+ =\log\sum_{x,i}P_{xi}V(x,i)=0.
+\]
+If some $P^s_{xi}$ vanish, summing over the posterior support gives an upper bound of zero in the same argument. The positive portfolios $(1-\epsilon)V^s+\epsilon$ approach that bound as $\epsilon\downarrow0$. Under the first restriction in \eqref{eq:pure}, the parent probabilities cancel from that ratio, leaving $P(X=x\mid i,s)/P(X=x\mid i)$. Averaging its logarithm gives \eqref{eq:value}. The same logarithm is the realized reduction in loss when the forecast of the realized outcome changes from $P(X=x\mid i)$ to $P(X=x\mid i,s)$. Strictness follows from positivity of relative entropy for distinct distributions.
+\end{proof}
+
+The optimum requires no borrowing across branches. One unit of wealth buys a complete set of parents, after which the trader spends a fraction $p_i(s)$ of parent $i$ on YES and the remainder on NO. The resulting wealth in that branch is $p_i(s)/q_i$ if $A$ occurs and $(1-p_i(s))/(1-q_i)$ otherwise. The trader can therefore implement the portfolio using only purchases of the two complementary claims. In contrast, a trader limited to marginal contracts cannot vary exposure to $X$ across branches even if short sales are permitted.
+
+The distinction also affects the incentive to acquire information in the first place. Suppose a trader can commission an analysis producing $S$ for a fraction $f$ of initial wealth, paid before the signal is observed. In the frictionless model the optimal portfolio scales with the remaining wealth, so the trader's expected log gain net of the fee is $\log(1-f)+I(X;S\mid B)$. Under \eqref{eq:pure} the largest acceptable fee on the marginal exchange is zero. On the conditional exchange it is
+\[
+ f^*=1-\exp\{-I(X;S\mid B)\}.
+\]
+Whenever the signal changes a conditional forecast with positive probability, a trader would pay any fee below $f^*$ to commission the analysis on the conditional exchange. The calculation concerns a price-taking trader who can transact before the information becomes public. It does not presume that the entire signal will subsequently be revealed by the price.
+
+\subsection{Early knowledge of the condition}
+
+For a general signal the likelihood-ratio argument still gives $G_C=I(X,B;S)$. The chain rule yields
+\begin{equation}\label{eq:chain}
+ G_C=I(B;S)+I(X;S\mid B).
+\end{equation}
+The first term is attainable with the parents alone by investing the initial wealth in proportion to the posterior branch probabilities. Since those parents are also available on the marginal exchange,
+\[
+ 0\le G_C-G_M\le I(X;S\mid B).
+\]
+To see when the upper bound is strict, let $B$ be independent of $(X,S)$ and let $S$ be an informative but noisy observation of $X$. The optimal likelihood ratio depends only on $X$ for each $s$, so cash and the target claim alone attain $G_C$. The incremental gain is zero even though $I(X;S\mid B)=I(X;S)>0$.
+
+Early access to the branch announcement gives a different reason for a zero incremental gain. If $S$ conveys no information about $X$ conditional on $B$, the upper bound itself vanishes. A trader who learns $B$ in advance can realize the full value of that knowledge by trading the parent shares alone.
+
+The source of the gain is also visible in the cash flows. In branch $i$ let $u$ be the ask in parent shares and put $r_i(s)=P(B=i\mid s)$. Buying a YES claim for cash yields
+\begin{align}
+ H_i X-b_i u &= H_i(X-u)+u(H_i-b_i),\label{eq:cash}\\
+ \E[H_i X-b_i u\mid s]&=r_i(s)(p_i(s)-u)+u(r_i(s)-b_i).\nonumber
+\end{align}
+A trader who owns $u$ parent shares and exchanges them for YES earns the first term relative to keeping the shares. At a fair quote $u=q_i$, a signal about the branch alone leaves this expected difference at zero for any bounded position chosen using the signal. A trader paying cash also acquires exposure to the parent and can profit from anticipating the announcement through the second term.
+
+\section{Forecasting Before the Condition Is Resolved}\label{sec:news}
+
+Theorem~\ref{th:gain} compares forecasts after the branch has been revealed. In many applications the intermediate event becomes progressively more predictable, and the forecast of interest is the one made between successive releases. Let $Z$ be a finite public signal generated from $B$ alone, in the sense that $Z$ is conditionally independent of $(X,S)$ given $B$. We retain \eqref{eq:pure}. These assumptions allow the news to change the weights $W_i=P(B=i\mid Z)$ while preserving the original conditional forecasts. They also ensure that an observer with $S$ assigns the same branch weights as one without it.
+
+\subsection{Partial disclosure}
+
+With these common weights, the public forecast and the forecast based on the private signal are
+\[
+ m(Z)=\sum_i W_iq_i,\qquad m_S(Z)=\sum_i W_i p_i(S).
+\]
+The value of the private analysis to an observer who can use it at this stage is the expected reduction in forecast loss relative to $m(Z)$.
+
+\begin{theorem}\label{th:news}
+Under \eqref{eq:pure} and conditional independence of $Z$ and $(X,S)$ given $B$, the expected reduction in log loss from observing $S$ in addition to $Z$ is
+\begin{equation}\label{eq:release}
+ I(X;S\mid Z)=G_C-G_M-I(B;S\mid X,Z).
+\end{equation}
+This gain increases weakly if $Z$ is replaced by a finer release $Z'$ such that $(X,S)\to B\to Z'\to Z$ is a Markov chain. Under squared loss the expected reduction from observing $S$ in addition to $Z$ is
+\begin{equation}\label{eq:square}
+ \E_S\big[\delta(S)^\top\operatorname{Cov}(W)\delta(S)\big],
+ \qquad \delta_i(s)=p_i(s)-q_i .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The logarithmic loss reduction is the expected log ratio of the two predictive probabilities of the realized outcome. Since $S$ is independent of $(B,Z)$, applying the chain rule in two orders gives
+\[
+ I(X;S\mid B)=I(X,B;S\mid Z)
+             =I(X;S\mid Z)+I(B;S\mid X,Z).
+\]
+For the finer release, $S$ is independent of $(Z',Z)$ and $Z$ carries no further information about $(X,S)$ given $Z'$. Expanding $I(X,Z';S\mid Z)$ in the same two orders gives
+$I(X;S\mid Z')-I(X;S\mid Z)=I(Z';S\mid X,Z)\ge0$.
+
+Under squared loss the residual $X-m_S(Z)$ has conditional mean zero given $(S,Z)$, so the improvement equals $\E[(m_S(Z)-m(Z))^2]$. Substitution gives $\E[(W^\top\delta(S))^2]$. Independence of $S$ and $W$, together with $\E W=b$ and $b^\top\delta(s)=0$, yields \eqref{eq:square}.
+\end{proof}
+
+For two branches the expression in \eqref{eq:square} reduces to
+\[
+ \Var(W_1)\,\E_S\!\left[\big((p_1(S)-p_2(S))-(q_1-q_2)\big)^2\right].
+\]
+The variance is the mean squared change in the branch probability induced by the release. The second factor measures the mean squared revision to the gap between the two conditional forecasts. Thus any informative news about a binary condition makes a genuine conditional disagreement relevant to the overall forecast. With several branches a release can leave an entire direction of disagreement invisible. For instance, if it only identifies a group of branches, revisions within that group whose weighted sum vanishes do not change the aggregate forecast.
+
+An especially simple release reveals $B$ with probability $t$ and otherwise conveys nothing, independently of the state. Since $I(X;S)=0$, its expected gain in log score is exactly $t(G_C-G_M)$. This gives an interpretation of the trading value in Theorem~\ref{th:gain} at every stage of disclosure, including the initial date at which both forecasts coincide.
+
+\subsection{Evaluating quoted forecasts}
+
+Let $\hat q$ be a vector of conditional quotes recorded before the release and retain $q$ for the true conditional probabilities. If the release changes only the branch weights and these weights are observed without error, the excess expected squared loss of $W^\top\hat q$ relative to the conditional mean $W^\top q$ is
+\begin{equation}\label{eq:error}
+ (b^\top e)^2+e^\top\operatorname{Cov}(W)e,\qquad e=\hat q-q .
+\end{equation}
+This follows by decomposing the second moment of $W^\top e$ into its squared mean and variance. The first term depends only on the initial aggregate error. The second can distinguish forecasts that initially agree, even when both were exactly right about the marginal probability.
+
+For a sequence of scheduled announcements one could freeze the conditional quotes just before each release and combine them with the branch weights observed immediately afterwards. Scoring this forecast and the contemporaneous direct market forecast against $X$ compares their predictive accuracy. Measuring how closely the first forecast tracks the second instead tests whether the conditional quotes anticipated the market's reaction. The two comparisons can disagree if the market overreacts. Estimating the effect of listing the contracts would further require a way to account for the selection of events that receive conditional books.
+
+\subsection{Revisions consistent with executable quotes}\label{sec:revision}
+
+An observer of a binary market usually sees a bid and an ask on each branch. The midpoint need not be the only forecast consistent with both books. Suppose the initial marginal prices $a$ and $b=P(B=1)$ are given, with $0<b<1$. Every coherent pair of conditional forecasts has the form
+\[
+ q_1=a+(1-b)d,\qquad q_2=a-bd,
+\]
+where $d$ is the difference between the two forecasts. Imposing the observed intervals on both coordinates restricts this difference to
+\begin{equation}\label{eq:gap}
+ D=\left[\frac{\ell_1-a}{1-b},\frac{u_1-a}{1-b}\right]
+ \cap\left[\frac{a-u_2}{b},\frac{a-\ell_2}{b}\right].
+\end{equation}
+If only the marginal contracts trade, setting both intervals to $[0,1]$ gives the full range of differences allowed by the two prices. A dealer can form coherent quotes by choosing a difference in this range and quoting around the resulting pair. The two marginals alone supply no evidence favoring a particular choice within it.
+
+\begin{proposition}\label{prop:revision}
+Let $D=[d_-,d_+]$ be nonempty. If news changes the branch probability to $w$ while leaving the conditional forecasts fixed, the sharp set of revised forecasts is $a+(w-b)D$. Among point forecasts chosen after observing $w$, the smallest worst-case excess squared loss relative to knowing the conditional probabilities equals
+\[
+ \frac{(w-b)^2}{4}(d_+-d_-)^2.
+\]
+\end{proposition}
+\begin{proof}
+Substituting the two conditional probabilities into $wq_1+(1-w)q_2$ yields $a+(w-b)d$. Each $d$ in the intersection meets both quote restrictions and reproduces the initial marginal. For a Bernoulli outcome with mean $m$, predicting $z$ instead of $m$ increases expected squared loss by $(z-m)^2$. The midpoint of the resulting interval minimizes the larger of the two squared distances to its endpoints.
+\end{proof}
+
+The expression separates two reasons why collecting another quote may accomplish little. A narrow interval on one branch may already restrict the other through the marginal price, or the announcement may scarcely change the probability of the condition. Conversely, if the release is informative and the two quote intervals together exclude zero from $D$, every admissible forecast moves in the same direction. This prediction about the sign of a revision requires no convention for selecting a midpoint.
+
+\section{The Cost of Acting on a Forecast}\label{sec:spread}
+
+The frictionless calculation compares the opportunities offered by two sets of securities. In an order book, a difference of opinion has economic value only to the extent that the trader can act on it at the prices and quantities offered. We now derive the value of the exchange for a trader initially holding one share of each parent and using each share only to fund purchases in its own branch, without borrowing or short sales. The analysis fixes the quotes and takes the trader to be small enough to face a single price up to the displayed depth.
+
+\subsection{The interval of beliefs consistent with no trade}
+
+In a given branch let $p\in(0,1)$ be the trader's probability of $A$, and let $[\ell,u]$ be the bid and ask for YES in units of the parent, with $0<\ell\le u<1$. A NO claim costs $1-\ell$. Because one YES and one NO together cost $1+u-\ell$ and return one parent, any portfolio buying both can be weakly improved by retaining the common quantity in parents. It suffices to consider buying one side at a time.
+
+\begin{proposition}\label{prop:spread}
+With sufficient depth, the maximum expected log gain within the branch relative to keeping the parent is
+\[
+ D_{\mathrm{KL}}(p\Vert q^*),\qquad q^*=\min\{u,\max\{\ell,p\}\}.
+\]
+If $p>u$ the optimal order is $(p-u)/[u(1-u)]$ YES claims. If $p<\ell$ it is $(\ell-p)/[\ell(1-\ell)]$ NO claims. For $\ell\le p\le u$, keeping the parent is optimal. With a quantity limit on the chosen side the optimal order is the smaller of this amount and the available depth.
+\end{proposition}
+\begin{proof}
+Buying $y$ YES claims leaves wealth $1+(1-u)y$ if the target occurs and $1-uy$ otherwise. The trader maximizes
+\[
+ p\log(1+(1-u)y)+(1-p)\log(1-uy)
+\]
+over nonnegative $y$ with positive wealth in both states. The objective is strictly concave, with derivative at zero equal to $p-u$. For $p>u$ its stationary point gives the stated quantity and wealths $p/u$ and $(1-p)/(1-u)$. Substitution gives $D_{\mathrm{KL}}(p\Vert u)$. Interchanging the outcomes and replacing $u$ by $1-\ell$ proves the NO case. Concavity gives the result under a quantity limit.
+\end{proof}
+
+A trader whose beliefs lie inside every quoted interval gains nothing from reallocating the parents, even if those beliefs would improve a forecast evaluated at the midpoints. With adequate depth the expected log gain across branches is $\sum_i b_iD_{\mathrm{KL}}(p_i\Vert q_i^*)$ for a trader who assigns the public branch probabilities. This formula identifies the part of the informational advantage that remains after crossing the spread. When depth binds, one must evaluate the objective at the truncated order instead.
+
+\subsection{Rare conditions and purchasing capacity}
+
+The units in which depth is specified matter most when the conditioning event is unlikely. Suppose a buyer agrees with the parent price $b$ and assigns conditional probability $p$ to the target. Spending $C$ dollars on YES claims at ask $u$ buys $C/(bu)$ contracts. Since the joint payoff per contract is Bernoulli with parameter $bp$, total profit $\Pi$ satisfies
+\begin{equation}\label{eq:risk}
+ \E\Pi=C\frac{p-u}{u},\qquad
+ \Var\Pi=\frac{C^2p(1-bp)}{bu^2}.
+\end{equation}
+With $C,p,u$ fixed and positive, the expected profit is independent of $b$, while the variance diverges as $b$ tends to zero. Maintaining the same expenditure requires depth proportional to $1/b$. With only $D$ contracts available, the largest feasible expenditure is $Dbu$ and the expected profit from taking the whole offer is $Db(p-u)$.
+
+This distinction also determines how much capital it takes to maintain a set of conditional markets. Suppose dealers reserve collateral separately for each side of each branch until execution or expiry. A YES buyer contributes $u_i$ parent shares to a split, leaving the dealer to supply $1-u_i$. A NO buyer contributes $1-\ell_i$, leaving the dealer to supply $\ell_i$. For a common quantity $D$ on each side, the dealer therefore requires inventory of cash value
+\[
+ M_D=D\sum_i b_i(1-u_i+\ell_i).
+\]
+At a common spread $s$ this reduces to $D(1-s)$ for every partition. To permit expenditure $C$ on either side while maintaining equal quantities within each branch, the dealer must instead post at least $C/[b_i\min(u_i,1-\ell_i)]$ units per side in branch $i$. The minimum inventory becomes
+\[
+ M_C^{\mathrm{eq}}=C\sum_i\frac{1-u_i+\ell_i}{\min(u_i,1-\ell_i)} .
+\]
+Each term is independent of the corresponding parent price. Splitting one branch into several cases with identical quotes leaves $M_D$ unchanged but adds the full cost of the original branch for every additional case under $M_C^{\mathrm{eq}}$.
+
+\section{Joint Losses and Incomplete Markets}\label{sec:hedge}
+
+Return to the frictionless market of Section~\ref{sec:market}. The restriction on marginal portfolios in \eqref{eq:add} also matters when the trader accepts every quoted probability. Consider a liability that pays $h_{xi}$ in cell $(x,i)$. The marginal exchange can replicate this liability exactly if and only if $h_{1i}-h_{0i}$ is constant across branches. If the differences vary, a trader who wants to cover the liability in every state must hold excess wealth in some cells. The cost of this excess can be computed directly from the cross-section of conditional prices.
+
+\begin{theorem}\label{th:hedge}
+Write $(t)_+=\max(t,0)$ and $d_i=h_{1i}-h_{0i}$, and suppose cash and marginal claims can be traded without position limits at prices $a,b_1,\ldots,b_K$. The cheapest static portfolio that covers $h$ in every cell costs
+\begin{equation}\label{eq:cover}
+ C_M(h)=\sum_i b_i h_{0i}
+       +\min_{d\in\mathbb R}\left\{ad+\sum_i b_i(d_i-d)_+\right\}.
+\end{equation}
+An optimal target position $d$ satisfies $\sum_{d_i>d}b_i\le a\le\sum_{d_i\ge d}b_i$. If conditional claims trade at coherent prices $q_i$, let $C_C(h)$ denote the cost of exact replication. For any optimal $d$ the saving is
+\begin{equation}\label{eq:saving}
+ C_M(h)-C_C(h)=
+ \sum_i b_i\big[(1-q_i)(d_i-d)_+ + q_i(d-d_i)_+\big].
+\end{equation}
+For interior prices the saving is strictly positive whenever the liability cannot be replicated by the marginal claims.
+\end{theorem}
+
+\begin{proof}
+Fixing the holding $d$ of the target claim, a portfolio of the form \eqref{eq:add} covers the liability precisely when $c_i\ge h_{0i}$ and $c_i+d\ge h_{1i}$. The cheapest choice is $c_i=h_{0i}+(d_i-d)_+$, which yields \eqref{eq:cover}. The left and right derivatives of the convex objective are $a-\sum_{d_i\ge d}b_i$ and $a-\sum_{d_i>d}b_i$. Their signs give the stated condition.
+
+With the conditional claims one can purchase the actual cell payoffs at cost $C_C(h)=\sum_i b_i(h_{0i}+q_i d_i)$. A cheaper dominating portfolio would contradict pricing by the common expectation. Subtracting this cost from \eqref{eq:cover} and using $a=\sum_i b_iq_i$ gives \eqref{eq:saving}. With interior prices each summand is positive whenever $d_i\ne d$.
+\end{proof}
+
+For a loss of one dollar on $A\cap E$, where $E$ is a single branch of probability $b$, the required target exposure is one inside $E$ and zero outside. The optimal marginal hedge costs $\min(a,b)$, the price of the cheaper of the two marginal claims. The conditional claim costs $bq_E$ with $q_E=P(A\mid E)$, leaving a saving of
+\[
+ \min(a,b)-bq_E
+ =\min\{P(A\cap E^c),P(A^c\cap E)\}.
+\]
+The saving is exactly the price of the unwanted payout on the cheaper leg. It tends to zero when that leg almost implies the other event. The comparison concerns a fixed liability and static trading before resolution. If the trader can rebalance after learning the branch, the cost depends on the prices available at that later date.
+
+\section{The Choice of Conditioning Events}\label{sec:choice}
+
+A natural way to rank candidate conditions is to ask how much learning the branch would improve a forecast of the target. Under logarithmic loss this improvement is
+\[
+ I(X;B)=\sum_i b_iD_{\mathrm{KL}}(q_i\Vert a).
+\]
+It can be estimated from a coherent set of conditional prices. The private incentive to refine those prices depends on a different quantity, $I(X;S\mid B)$, which also involves the information available to prospective traders. Conflating the two would give misleading guidance about which books are most likely to attract research.
+
+To see why, let $X$ and $B$ be independent fair bits and let $S$ indicate whether they agree, with its value reversed independently with probability $\eta\in(0,1/2)$. The signal reveals nothing about either bit separately. Given the branch, however, it predicts the target with error probability $\eta$. Thus $I(X;B)=0$ while the gain in Theorem~\ref{th:gain} is $\log 2-h(\eta)$, where $h(t)=-t\log t-(1-t)\log(1-t)$. The gain approaches its maximum as the noise vanishes. Conversely, if $B$ already predicts $X$ almost perfectly, the remaining gain is bounded by the small conditional entropy $H(X\mid B)$ regardless of the quality of the private signal.
+
+One can also ask whether subdividing an existing branch is worth the additional collateral. For a refinement $B'$ of $B$, the gain in public forecast quality from learning the finer branch is $I(X;B'\mid B)$. This vanishes when all the new subbranches have the same conditional forecast. Even in that case, the cash-depth calculation in Section~\ref{sec:spread} charges for each additional subbranch. A comparison of candidate markets should therefore specify whose information is to be valued, which liability a trader could hedge, and how much capital is required to make the price executable.
+
+\section{Conclusion}
+
+Consider again the economists who agree on the probability of a rate cut but disagree about the response to inflation. Their disagreement becomes observable in a direct forecast only when news shifts enough probability towards the branches in which their estimates differ. Conditional claims give them a reason to investigate that response before the release, when the result can still be traded at the prevailing quotes.
+
+The distinction matters for evaluating an exchange. An unchanged initial forecast is consistent with both a substantial willingness to pay for research and a substantial saving on a hedge. The former depends on the revisions a trader can anticipate and the orders available at each price. The latter can be measured from the liability and the cost of covering it with each set of securities, even if nobody expects to revise a forecast.
+
+\begin{thebibliography}{9}
+\small
+\bibitem[Gneiting and Raftery(2007)]{gneiting} Tilmann Gneiting and Adrian E. Raftery. 2007. \href{https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf}{Strictly proper scoring rules, prediction, and estimation}. \emph{Journal of the American Statistical Association}, 102(477):359--378.
+\bibitem[Hanson(2003)]{hanson} Robin Hanson. 2003. \href{https://mason.gmu.edu/~rhanson/combobet.pdf}{Combinatorial information market design}. \emph{Information Systems Frontiers}, 5(1):107--119.
+\bibitem[Kelly(1956)]{kelly} John L. Kelly, Jr. 1956. \href{https://doi.org/10.1002/j.1538-7305.1956.tb03809.x}{A new interpretation of information rate}. \emph{Bell System Technical Journal}, 35(4):917--926.
+\bibitem[Kroer et~al.(2016)]{kroer} Christian Kroer, Miroslav Dud\'ik, S\'ebastien Lahaie, and Sivaraman Balakrishnan. 2016. \href{https://arxiv.org/abs/1606.02825}{Arbitrage-free combinatorial market making via integer programming}. arXiv:1606.02825.
+\bibitem[Ostrovsky(2012)]{ostrovsky} Michael Ostrovsky. 2012. \href{https://web.stanford.edu/~ost/papers/aggregation.pdf}{Information aggregation in dynamic markets with strategic traders}. \emph{Econometrica}, 80(6):2595--2647.
+\end{thebibliography}
+\end{document}
